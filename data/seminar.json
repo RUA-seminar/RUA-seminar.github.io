@@ -1,0 +1,163 @@
+{
+  "seminar": {
+    "name": "Agentic Robotics Seminar",
+    "tagline": "A public talk series on agentic robotics, hosted at the University of Michigan.",
+    "teaser": {
+      "image": "assets/teaser.jpg",
+      "alt": "Eight frames of robots at work: inserting a peg, stacking cups, climbing a box, turning a Rubik's cube, playing mahjong, drawing on a whiteboard, solving tabletop tasks and hiding a ball under cups.",
+      "credits": [
+        [
+          "RAX",
+          "https://robot-agent-exploration.com/"
+        ],
+        [
+          "Cléo",
+          "https://cleo.blog/"
+        ],
+        [
+          "Perceptive Humanoid Parkour",
+          "https://php-parkour.github.io/"
+        ],
+        [
+          "ASPIRE",
+          "https://research.nvidia.com/labs/gear/aspire/"
+        ],
+        [
+          "Recova",
+          "https://www.liuisabella.com/Recova/"
+        ],
+        [
+          "PEAR",
+          "https://mit-han-lab.github.io/pear-blog/"
+        ],
+        [
+          "ORA",
+          "https://fastrua.ai/ora/"
+        ],
+        [
+          "Pixel Code Policy",
+          "https://jianghanxiao.github.io/pixel-code-policy/index.html"
+        ]
+      ]
+    },
+    "overview": "With the advancement of coding agents (such as Astra, Fable and Gemini 4), robotics is witnessing a rapid methodological paradigm change. Agentic robotics builds on general-purpose AI agents: models that reason about a task, write and run code, call tools and learned skills through a harness, check the outcome and improve from their own experience. The new area spans code as policy, reinforcement learning, System 1 and System 2 design, distillation and efficient real-time inference (with more to come). We bring practitioners from agentic robotics together to publicly share and discuss the latest advancements in these directions. All the videos will be made public.",
+    "contact_email": "jun@j-lab.ai",
+    "join_url": ""
+  },
+  "organizers": [
+    {
+      "slug": "jun-gao",
+      "name": "Jun Gao",
+      "affiliation": "University of Michigan",
+      "homepage": "https://j-lab.ai"
+    },
+    {
+      "slug": "yuanbo-yang",
+      "name": "Yuanbo Yang",
+      "affiliation": "UC San Diego",
+      "homepage": "https://freemty.github.io/"
+    },
+    {
+      "slug": "siyi-chen",
+      "name": "Siyi Chen",
+      "affiliation": "University of Michigan",
+      "homepage": "https://csy2077.github.io/siyichen.github.io/"
+    },
+    {
+      "slug": "zhaoning-wang",
+      "name": "Zhaoning Wang",
+      "affiliation": "University of Michigan",
+      "homepage": "https://www.zhaoningwang.com/"
+    }
+  ],
+  "speakers": [
+    {
+      "slug": "runhan-huang",
+      "name": "Runhan Huang",
+      "role": "Ph.D. student, Computer Science",
+      "affiliation": "Harvard University",
+      "homepage": "https://hrh6666.github.io/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "RAX"
+    },
+    {
+      "slug": "junyi-zhang",
+      "name": "Junyi Zhang",
+      "role": "Ph.D. candidate",
+      "affiliation": "UC Berkeley",
+      "homepage": "https://www.junyi42.com/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "Cléo, RATs"
+    },
+    {
+      "slug": "xiaoyu-huang",
+      "name": "Xiaoyu Huang",
+      "role": "Ph.D. student",
+      "affiliation": "UC Berkeley",
+      "homepage": "https://whoknowsssss.github.io/al-folio/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "Perceptive Humanoid Parkour"
+    },
+    {
+      "slug": "runyu-lu",
+      "name": "Runyu Lu",
+      "role": "Ph.D. student, Computer Science and Engineering",
+      "affiliation": "University of Michigan and NVIDIA GEAR Lab",
+      "homepage": "https://runyulu.com/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "ASPIRE"
+    },
+    {
+      "slug": "isabella-liu",
+      "name": "Isabella Liu",
+      "role": "Ph.D. candidate",
+      "affiliation": "UC San Diego",
+      "homepage": "https://www.liuisabella.com/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "Recova, ASENA"
+    },
+    {
+      "slug": "jiaming-tang",
+      "name": "Jiaming Tang",
+      "role": "Ph.D. student, EECS",
+      "affiliation": "MIT",
+      "homepage": "https://jiamingtang.me/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "PEAR, VLASH"
+    },
+    {
+      "slug": "yuanbo-yang",
+      "name": "Yuanbo Yang",
+      "role": "Ph.D. student",
+      "affiliation": "UC San Diego",
+      "homepage": "https://freemty.github.io/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "ORA"
+    },
+    {
+      "slug": "hanxiao-jiang",
+      "name": "Hanxiao Jiang",
+      "role": "Ph.D. student, Computer Science",
+      "affiliation": "Columbia University",
+      "homepage": "https://jianghanxiao.github.io/",
+      "status": "tentative",
+      "date": "",
+      "talk_title": "",
+      "known_for": "Pixel Code Policy"
+    }
+  ]
+}

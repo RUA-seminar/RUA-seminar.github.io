@@ -1,0 +1,163 @@
+/* Agentic Robotics Seminar
+   A quiet reading layout: pale lavender paper, one centered column,
+   thin serif headings (Gilda Display), Instrument Sans for text,
+   Poppins for the navigation, and a single violet accent. */
+
+@font-face {
+  font-family: "Gilda Display";
+  src: url("fonts/gilda-display-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrument-sans-latin-wght-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("fonts/poppins-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f6f5fa;
+  --card: #fbfafd;
+  --ink: #17161c;
+  --soft: #55525e;
+  --faint: #8b8794;
+  --line: #dedbe5;
+  --violet: #7b5cf5;
+  --violet-ink: #514276;
+  --lavender: #e9e5f0;
+  --night: #0a0712;
+
+  --serif: "Gilda Display", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --sans: "Instrument Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --nav: "Poppins", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --col: 53.75rem;
+  --gutter: clamp(1.25rem, 5vw, 3.75rem);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--soft);
+  font-family: var(--sans);
+  font-size: 1.125rem;
+  line-height: 1.8;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+a:hover { text-decoration-color: var(--violet); }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.col { max-width: calc(var(--col) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ---------- header ---------- */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap;
+  padding: 0.9rem var(--gutter);
+  background: rgba(246, 245, 250, 0.82);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.mark { font-family: var(--serif); font-size: 1.3rem; line-height: 1.3; color: var(--ink); text-decoration: none; }
+.top nav ul { display: flex; flex-wrap: wrap; gap: 0.2rem clamp(1rem, 3vw, 2.5rem); }
+.top nav a {
+  font-family: var(--nav); font-weight: 500; font-size: 1rem; letter-spacing: 0.01em;
+  color: #8b7c9e; text-decoration: none; padding: 0.35rem 0; display: block;
+}
+.top nav a:hover, .top nav a.here { color: var(--ink); }
+
+/* ---------- teaser ---------- */
+.teaser { max-width: 82rem; margin: 0 auto; padding: 1.5rem var(--gutter) 0; }
+.teaser img { display: block; width: 100%; height: auto; }
+.teaser figcaption { font-size: 0.82rem; line-height: 1.6; color: var(--faint); margin-top: 0.8rem; }
+.teaser figcaption a { color: var(--soft); }
+
+/* ---------- sections ---------- */
+.sec { padding: clamp(2.75rem, 6vw, 4.5rem) 0 0; }
+.sec:last-of-type { padding-bottom: clamp(3.5rem, 8vw, 6rem); }
+h2 {
+  font-family: var(--serif); font-weight: 400; color: var(--ink);
+  font-size: clamp(1.7rem, 3.2vw, 2.1rem); line-height: 1.2;
+  margin: 0 0 1.25rem;
+}
+p strong, b { color: var(--ink); font-weight: 600; }
+.aside { font-size: 0.95rem; line-height: 1.65; color: var(--faint); max-width: 38rem; }
+
+/* ---------- schedule ---------- */
+.talks { margin-top: 1.75rem; border-top: 1px solid var(--line); }
+.talk {
+  display: grid; grid-template-columns: 5.5rem 3.25rem minmax(0, 1fr) minmax(0, 13.5rem) auto;
+  column-gap: 1.25rem; align-items: center;
+  padding: 1.15rem 0; border-bottom: 1px solid var(--line);
+  text-decoration: none; color: var(--soft);
+}
+.talk:hover { background: var(--card); }
+.talk:hover .who strong { text-decoration: underline; text-decoration-color: var(--violet); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.when {
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--faint); line-height: 1.5;
+}
+.face {
+  width: 3.25rem; height: 3.25rem; border-radius: 50%; overflow: hidden;
+  background: var(--lavender); color: var(--violet-ink);
+  display: grid; place-items: center;
+  font-family: var(--serif); font-size: 1.05rem; letter-spacing: 0.04em;
+}
+.face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.who strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.45rem; line-height: 1.25; color: var(--ink); }
+.who > span { display: block; font-size: 0.9rem; line-height: 1.5; color: var(--faint); margin-top: 0.15rem; }
+.what { font-size: 0.92rem; line-height: 1.5; color: var(--soft); }
+.what em { display: block; font-style: normal; font-size: 0.82rem; color: var(--faint); }
+.status { font-size: 0.75rem; font-weight: 600; line-height: 1; color: var(--soft); border: 1px solid var(--line); padding: 0.45rem 0.7rem; white-space: nowrap; }
+.status.confirmed { color: var(--violet-ink); border-color: var(--violet); }
+
+/* ---------- organizers ---------- */
+.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 2rem; margin-top: 0.5rem; }
+.people li { display: flex; align-items: center; gap: 1rem; }
+.people .face { width: 4.25rem; height: 4.25rem; flex: none; font-size: 1.3rem; }
+.people a, .people b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.3rem; line-height: 1.3; color: var(--ink); }
+.people em { display: block; font-style: normal; font-size: 0.9rem; line-height: 1.5; color: var(--faint); }
+
+/* ---------- footer ---------- */
+.foot { background: var(--night); color: #c8c3d5; padding: 3rem 0 3.5rem; font-size: 0.95rem; line-height: 1.7; }
+.foot .mark { color: #fff; margin-bottom: 0.9rem; }
+.foot a { color: #fff; text-decoration-color: #4a4360; }
+.foot a:hover { text-decoration-color: #a78bfa; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 46rem) {
+  body { font-size: 1.04rem; line-height: 1.75; }
+  .talk { grid-template-columns: 3.25rem minmax(0, 1fr); row-gap: 0.55rem; column-gap: 1rem; padding: 1.2rem 0; }
+  .when { grid-column: 1 / -1; }
+  .what { grid-column: 2; }
+  .status { display: none; }
+  .who strong { font-size: 1.3rem; }
+  .people { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@media print {
+  .top { display: none; }
+  body { background: #fff; }
+}
