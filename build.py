@@ -5,13 +5,15 @@ Everything on the site comes from data/seminar.json. Edit that file, then run:
 
     python3 build.py
 
-It rewrites index.html (teaser, overview, schedule, organizers).
+It rewrites index.html with a restrained monochrome editorial layout and zero
+external CDN dependencies (fonts bundled in assets/fonts/).
 Only the Python standard library is needed (Python 3.8+).
 """
 import datetime
 import html
 import json
 import os
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data", "seminar.json")
@@ -19,6 +21,57 @@ PHOTO_TYPES = ("jpg", "jpeg", "png", "webp")
 STATUS_LABEL = {"tentative": "Tentative", "invited": "Invited", "confirmed": "Confirmed"}
 
 e = html.escape
+
+# Minimal monochrome geometric favicon
+FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+    "<rect width='64' height='64' rx='10' fill='#111111'/>"
+    "<path d='M18 46V26a14 14 0 0 1 28 0v20' fill='none' stroke='#ffffff' stroke-width='4.5' stroke-linecap='round'/>"
+    "<circle cx='32' cy='24' r='5' fill='#ffffff'/>"
+    "</svg>"
+)
+FAVICON_DATA_URI = "data:image/svg+xml," + urllib.parse.quote(FAVICON_SVG)
+
+MENU_ICON = (
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" aria-hidden="true">'
+    '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/>'
+    '<line x1="4" y1="18" x2="20" y2="18"/></svg>'
+)
+
+SCRIPT = """<script>
+(function () {
+  var toggle = document.getElementById("nav-toggle");
+  var nav = document.getElementById("nav-menu");
+  var links = document.querySelectorAll(".nav-link");
+
+  function onScroll() {
+    var pos = (window.scrollY || document.documentElement.scrollTop) + 120;
+    links.forEach(function (link) {
+      var target = document.querySelector(link.getAttribute("href"));
+      if (!target) return;
+      var active = pos >= target.offsetTop && pos < target.offsetTop + target.offsetHeight;
+      link.classList.toggle("active", active);
+    });
+  }
+
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("nav-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    links.forEach(function (link) {
+      link.addEventListener("click", function () {
+        nav.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+</script>"""
 
 
 def load():
@@ -39,19 +92,12 @@ def initials(name):
 
 
 def photo(slug):
-    """Return a path like assets/people/<slug>.jpg if the organizer added one."""
+    """Return a path like assets/people/<slug>.jpg if present."""
     for ext in PHOTO_TYPES:
         rel = "assets/people/%s.%s" % (slug, ext)
         if os.path.exists(os.path.join(ROOT, rel)):
             return rel
     return ""
-
-
-def face(sp, root):
-    src = photo(sp["slug"])
-    if src:
-        return '<div class="face"><img src="%s%s" alt="Portrait of %s"></div>' % (root, src, e(sp["name"]))
-    return '<div class="face" aria-hidden="true">%s</div>' % e(initials(sp["name"]))
 
 
 def nice_date(iso):
@@ -67,11 +113,309 @@ def status_label(sp):
     return STATUS_LABEL.get(s, s.title())
 
 
-def page(title, body, root, description, current=""):
-    def nav(key, href, label):
-        cls = ' class="here"' if key == current else ""
-        return '<li><a%s href="%s%s">%s</a></li>' % (cls, root, href, label)
+def render_related_work(known_for, credit_map):
+    if not known_for:
+        return ""
+    parts = []
+    for token in known_for.split(","):
+        item = token.strip()
+        if not item:
+            continue
+        url = credit_map.get(item)
+        if url:
+            parts.append('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(url), e(item)))
+        else:
+            parts.append(e(item))
+    if not parts:
+        return ""
+    return '<div class="topic-related">Related work: %s</div>' % ", ".join(parts)
 
+
+def build_header(sem):
+    nav_items = [
+        ("#overview", "Overview"),
+        ("#schedule", "Schedule"),
+        ("#present", "Present"),
+        ("#organizers", "Organizers"),
+    ]
+    links = "\n        ".join(
+        '<li><a class="nav-link" href="%s">%s</a></li>' % (href, label)
+        for href, label in nav_items
+    )
+    return """<header id="header">
+  <div class="header-inner">
+    <a class="brand" href="#hero">%s</a>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      %s
+    </button>
+    <nav id="nav-menu" class="nav-menu" aria-label="Primary navigation">
+      <ul>
+        %s
+      </ul>
+    </nav>
+  </div>
+</header>""" % (e(sem["name"]), MENU_ICON, links)
+
+
+def build_hero(sem):
+    mail = e(sem["contact_email"])
+    join_btn = ""
+    if sem.get("join_url"):
+        join_btn = ' <a class="btn btn-secondary" href="%s" target="_blank" rel="noopener">Join Talk</a>' % e(sem["join_url"])
+
+    teaser_html = ""
+    t = sem.get("teaser")
+    if t and os.path.exists(os.path.join(ROOT, t["image"])):
+        credits = ", ".join(
+            '<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(url), e(label))
+            for label, url in t["credits"]
+        )
+        teaser_html = """
+    <figure class="teaser-frame">
+      <img src="%s" alt="%s" width="3224" height="908">
+      <figcaption>Frames from the speakers' project videos: %s.</figcaption>
+    </figure>""" % (e(t["image"]), e(t["alt"]), credits)
+
+    return """<section id="hero">
+  <div class="container">
+    <p class="hero-kicker">Public Seminar Series &middot; University of Michigan</p>
+    <h1>%(title)s</h1>
+    <p class="hero-sub">%(tagline)s</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#schedule">View Schedule</a>
+      <a class="btn btn-secondary" href="mailto:%(mail)s">Suggest a Speaker</a>%(join)s
+    </div>%(teaser)s
+  </div>
+</section>""" % {
+        "title": e(sem["name"]),
+        "tagline": e(sem["tagline"]),
+        "mail": mail,
+        "join": join_btn,
+        "teaser": teaser_html,
+    }
+
+
+def build_overview(sem):
+    mail = e(sem["contact_email"])
+
+    if sem.get("youtube_url"):
+        rec_val = '<a href="%s" target="_blank" rel="noopener">All talks recorded publicly on YouTube</a>' % e(sem["youtube_url"])
+    else:
+        rec_val = "All videos will be made public"
+
+    if sem.get("join_url"):
+        contact_val = '<a href="%s" target="_blank" rel="noopener">Join livestream</a> &middot; <a href="mailto:%s">%s</a>' % (
+            e(sem["join_url"]),
+            mail,
+            mail,
+        )
+    else:
+        contact_val = 'Link TBA &middot; <a href="mailto:%s">%s</a>' % (mail, mail)
+
+    return """<section id="overview" class="section section-band">
+  <div class="container">
+    <h2 class="section-title">Overview</h2>
+    <p class="overview-copy">%(overview)s</p>
+    <dl class="meta-bar">
+      <div class="meta-item">
+        <dt>Format</dt>
+        <dd>Public virtual talk series</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Recordings</dt>
+        <dd>%(recordings)s</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Livestream &amp; Contact</dt>
+        <dd>%(contact)s</dd>
+      </div>
+    </dl>
+  </div>
+</section>""" % {
+        "overview": e(sem["overview"]),
+        "recordings": rec_val,
+        "contact": contact_val,
+    }
+
+
+def build_schedule(sem, speakers):
+    credit_map = {}
+    if sem.get("teaser") and sem["teaser"].get("credits"):
+        credit_map = {label: url for label, url in sem["teaser"]["credits"]}
+
+    dated = sorted((s for s in speakers if s.get("date")), key=lambda s: s["date"])
+    order = dated + [s for s in speakers if not s.get("date")]
+
+    rows = []
+    for sp in order:
+        if sp.get("date"):
+            date_text = e(nice_date(sp["date"]))
+            if sp.get("time"):
+                date_text = "%s<br>%s" % (date_text, e(sp["time"]))
+            date_cls = "cell-date"
+        else:
+            date_text = "Date TBA"
+            date_cls = "cell-date tba"
+
+        src = photo(sp["slug"])
+        if src:
+            avatar = '<div class="speaker-avatar"><img src="%s" alt="Portrait of %s"></div>' % (e(src), e(sp["name"]))
+        else:
+            avatar = '<div class="speaker-avatar" aria-hidden="true">%s</div>' % e(initials(sp["name"]))
+
+        if sp.get("homepage"):
+            name_html = '<a class="speaker-name" href="%s" target="_blank" rel="noopener">%s</a>' % (e(sp["homepage"]), e(sp["name"]))
+        else:
+            name_html = '<span class="speaker-name">%s</span>' % e(sp["name"])
+
+        aff_parts = [x for x in (sp.get("role"), sp.get("affiliation")) if x]
+        aff_html = '<span class="speaker-aff">%s</span>' % e(", ".join(aff_parts)) if aff_parts else ""
+
+        if sp.get("talk_title"):
+            title_html = '<div class="topic-title">%s</div>' % e(sp["talk_title"])
+        else:
+            title_html = '<div class="topic-title tba">Title to be announced</div>'
+
+        related_html = render_related_work(sp.get("known_for", ""), credit_map)
+
+        scls = sp.get("status", "tentative")
+        status_html = '<span class="status-tag %s">%s</span>' % (e(scls), e(status_label(sp)))
+
+        extra_links = []
+        for key, label in (("paper_url", "Paper"), ("slides_url", "Slides"), ("video_url", "Video")):
+            if sp.get(key):
+                extra_links.append('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(sp[key]), label))
+        links_html = '<div class="row-links">%s</div>' % " &middot; ".join(extra_links) if extra_links else ""
+
+        rows.append("""<div class="schedule-row">
+        <div class="%(date_cls)s">%(date_text)s</div>
+        <div class="cell-speaker">
+          %(avatar)s
+          <div class="speaker-meta">
+            %(name)s
+            %(aff)s
+          </div>
+        </div>
+        <div class="cell-topic">
+          %(title)s
+          %(related)s
+        </div>
+        <div class="cell-status">
+          %(status)s%(links)s
+        </div>
+      </div>""" % {
+            "date_cls": date_cls,
+            "date_text": date_text,
+            "avatar": avatar,
+            "name": name_html,
+            "aff": aff_html,
+            "title": title_html,
+            "related": related_html,
+            "status": status_html,
+            "links": links_html,
+        })
+
+    join_link = ""
+    if sem.get("join_url"):
+        join_link = '\n      <a class="btn btn-secondary" href="%s" target="_blank" rel="noopener">Join the talk</a>' % e(sem["join_url"])
+
+    return """<section id="schedule" class="section">
+  <div class="container">
+    <div class="section-head-row">
+      <h2 class="section-title">Schedule</h2>%(join)s
+    </div>
+    <div class="schedule-table">
+      <div class="schedule-header">
+        <div>Date</div>
+        <div>Speaker</div>
+        <div>Topic &amp; Related Work</div>
+        <div>Status</div>
+      </div>
+      %(rows)s
+    </div>
+  </div>
+</section>""" % {"join": join_link, "rows": "\n      ".join(rows)}
+
+
+def build_present(sem):
+    mail = e(sem["contact_email"])
+    steps = [
+        ("01", "Get in touch", 'Write to <a href="mailto:%s">%s</a> with the topic or work you would like to present and your preferred dates.' % (mail, mail)),
+        ("02", "Schedule a slot", "We confirm an available date and list your talk details on the seminar schedule."),
+        ("03", "Present", "Share your work in a public virtual talk followed by open community Q&amp;A."),
+    ]
+    items = "\n      ".join(
+        """<div class="step-item">
+        <div class="step-num">%s</div>
+        <h3>%s</h3>
+        <p>%s</p>
+      </div>""" % (num, e(title), body)
+        for num, title, body in steps
+    )
+    return """<section id="present" class="section section-band">
+  <div class="container">
+    <div class="section-head-row">
+      <h2 class="section-title">Want to Present?</h2>
+      <span class="section-note">Open to speakers across agentic robotics, harnesses, RL, and real-time inference</span>
+    </div>
+    <div class="steps-strip">
+      %s
+    </div>
+  </div>
+</section>""" % items
+
+
+def build_organizers(organizers):
+    cards = []
+    for o in organizers:
+        src = photo(o["slug"])
+        if src:
+            media = '<img src="%s" alt="Portrait of %s">' % (e(src), e(o["name"]))
+        else:
+            media = '<div class="organizer-fallback" aria-hidden="true">%s</div>' % e(initials(o["name"]))
+
+        if o.get("homepage"):
+            name_html = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(o["homepage"]), e(o["name"]))
+        else:
+            name_html = e(o["name"])
+
+        cards.append("""<article class="organizer-card">
+        <div class="organizer-photo">%(media)s</div>
+        <div class="organizer-name">%(name)s</div>
+        <div class="organizer-aff">%(aff)s</div>
+      </article>""" % {"media": media, "name": name_html, "aff": e(o["affiliation"])})
+
+    return """<section id="organizers" class="section">
+  <div class="container">
+    <h2 class="section-title">Organizers</h2>
+    <div class="organizers-grid">
+      %s
+    </div>
+  </div>
+</section>""" % "\n      ".join(cards)
+
+
+def build_footer(sem):
+    mail = e(sem["contact_email"])
+    return """<footer id="footer">
+  <div class="container footer-inner">
+    <span class="footer-name">%(name)s</span>
+    <span>Questions and speaker suggestions: <a href="mailto:%(mail)s">%(mail)s</a></span>
+  </div>
+</footer>""" % {"name": e(sem["name"]), "mail": mail}
+
+
+def render_page(d):
+    sem = d["seminar"]
+    sections = "\n\n".join(
+        [
+            build_hero(sem),
+            build_overview(sem),
+            build_schedule(sem, d["speakers"]),
+            build_present(sem),
+            build_organizers(d["organizers"]),
+        ]
+    )
     return """<!doctype html>
 <html lang="en">
 <head>
@@ -79,112 +423,27 @@ def page(title, body, root, description, current=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s">
-<link rel="stylesheet" href="%(root)sassets/style.css">
+<link rel="icon" type="image/svg+xml" href="%(favicon)s">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="top">
-  <a class="mark" href="%(root)sindex.html">Agentic Robotics Seminar</a>
-  <nav aria-label="Sections">
-    <ul>
-      %(nav)s
-    </ul>
-  </nav>
-</header>
+%(header)s
 <main>
-%(body)s
+%(sections)s
 </main>
-%(foot)s
+%(footer)s
+%(script)s
 </body>
 </html>
-""" % {"title": e(title), "desc": e(description), "root": root, "body": body,
-       "nav": "\n      ".join([nav("overview", "index.html#overview", "Overview"),
-                               nav("schedule", "index.html#schedule", "Schedule"),
-                               nav("organizers", "index.html#organizers", "Organizers")]),
-       "foot": FOOT % {"root": root}}
-
-
-FOOT = ""  # filled in main() once the data is loaded
-
-
-def make_footer(sem):
-    return """<footer class="foot">
-  <div class="col">
-    <p class="mark">%(name)s</p>
-    <p>Questions and speaker suggestions: <a href="mailto:%(mail)s">%(mail)s</a></p>
-  </div>
-</footer>""" % {"name": e(sem["name"]), "mail": e(sem["contact_email"])}
-
-
-# ---------------------------------------------------------------- home
-
-def build_home(d):
-    sem, speakers = d["seminar"], d["speakers"]
-    root = ""
-
-    teaser = ""
-    t = sem.get("teaser")
-    if t and os.path.exists(os.path.join(ROOT, t["image"])):
-        credits = ", ".join('<a href="%s">%s</a>' % (e(url), e(label)) for label, url in t["credits"])
-        teaser = """<figure class="teaser">
-  <img src="%s" alt="%s" width="3224" height="908">
-  <figcaption>Frames from the speakers' project videos: %s.</figcaption>
-</figure>""" % (e(t["image"]), e(t["alt"]), credits)
-
-    overview = """<section class="sec" id="overview">
-  <div class="col">
-    <h1 class="sr-only">%s</h1>
-    <h2>Overview</h2>
-    <p>%s</p>
-  </div>
-</section>""" % (e(sem["name"]), e(sem["overview"]))
-
-    # Talks with a date come first, in date order; the rest keep the order of the data file.
-    dated = sorted((s for s in speakers if s.get("date")), key=lambda s: s["date"])
-    order = dated + [s for s in speakers if not s.get("date")]
-    rows = []
-    for sp in order:
-        rows.append("""<li><a class="talk" href="%(home)s">
-        <span class="when">%(when)s</span>
-        %(face)s
-        <span class="who"><strong>%(name)s</strong><span>%(role)s, %(aff)s</span></span>
-        <span class="what">%(title)s<em>Related work: %(known)s</em></span>
-        <span class="status %(scls)s">%(status)s</span>
-      </a></li>""" % {"home": e(sp["homepage"]),
-                      "when": e(nice_date(sp["date"])) if sp.get("date") else "Date TBA",
-                      "face": face(sp, root), "name": e(sp["name"]),
-                      "role": e(sp["role"]), "aff": e(sp["affiliation"]),
-                      "title": e(sp["talk_title"]) if sp.get("talk_title") else "Title to be announced",
-                      "known": e(sp["known_for"]),
-                      "scls": e(sp.get("status", "tentative")), "status": e(status_label(sp))})
-    join = ""
-    if sem.get("join_url"):
-        join = '\n    <p class="aside"><a href="%s">Join the talk</a></p>' % e(sem["join_url"])
-    schedule = """<section class="sec" id="schedule">
-  <div class="col">
-    <h2>Schedule</h2>%(join)s
-    <ul class="talks">
-      %(rows)s
-    </ul>
-  </div>
-</section>""" % {"join": join, "rows": "\n      ".join(rows)}
-
-    people = "\n      ".join("""<li>
-        %(face)s
-        <span>%(name)s<em>%(aff)s</em></span>
-      </li>""" % {"face": face(o, root), "aff": e(o["affiliation"]),
-                  "name": ('<a href="%s">%s</a>' % (e(o["homepage"]), e(o["name"]))) if o.get("homepage")
-                          else "<b>%s</b>" % e(o["name"])}
-                                for o in d["organizers"])
-    organizers = """<section class="sec" id="organizers">
-  <div class="col">
-    <h2>Organizers</h2>
-    <ul class="people">
-      %s
-    </ul>
-  </div>
-</section>""" % people
-
-    write("index.html", page(sem["name"], "\n".join(x for x in [teaser, overview, schedule, organizers] if x), root, sem["tagline"]))
+""" % {
+        "title": e(sem["name"]),
+        "desc": e(sem["tagline"]),
+        "favicon": FAVICON_DATA_URI,
+        "header": build_header(sem),
+        "sections": sections,
+        "footer": build_footer(sem),
+        "script": SCRIPT,
+    }
 
 
 def check(d):
@@ -197,11 +456,9 @@ def check(d):
 
 
 def main():
-    global FOOT
     d = load()
     check(d)
-    FOOT = make_footer(d["seminar"])
-    build_home(d)
+    write("index.html", render_page(d))
 
 
 if __name__ == "__main__":

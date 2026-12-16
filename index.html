@@ -5,123 +5,308 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Robotics Seminar</title>
 <meta name="description" content="A public talk series on agentic robotics, hosted at the University of Michigan.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2710%27%20fill%3D%27%23111111%27/%3E%3Cpath%20d%3D%27M18%2046V26a14%2014%200%200%201%2028%200v20%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%274.5%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2724%27%20r%3D%275%27%20fill%3D%27%23ffffff%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="top">
-  <a class="mark" href="index.html">Agentic Robotics Seminar</a>
-  <nav aria-label="Sections">
-    <ul>
-      <li><a href="index.html#overview">Overview</a></li>
-      <li><a href="index.html#schedule">Schedule</a></li>
-      <li><a href="index.html#organizers">Organizers</a></li>
-    </ul>
-  </nav>
+<header id="header">
+  <div class="header-inner">
+    <a class="brand" href="#hero">Agentic Robotics Seminar</a>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+    <nav id="nav-menu" class="nav-menu" aria-label="Primary navigation">
+      <ul>
+        <li><a class="nav-link" href="#overview">Overview</a></li>
+        <li><a class="nav-link" href="#schedule">Schedule</a></li>
+        <li><a class="nav-link" href="#present">Present</a></li>
+        <li><a class="nav-link" href="#organizers">Organizers</a></li>
+      </ul>
+    </nav>
+  </div>
 </header>
 <main>
-<figure class="teaser">
-  <img src="assets/teaser.jpg" alt="Eight frames of robots at work: inserting a peg, stacking cups, climbing a box, turning a Rubik&#x27;s cube, playing mahjong, drawing on a whiteboard, solving tabletop tasks and hiding a ball under cups." width="3224" height="908">
-  <figcaption>Frames from the speakers' project videos: <a href="https://robot-agent-exploration.com/">RAX</a>, <a href="https://cleo.blog/">Cléo</a>, <a href="https://php-parkour.github.io/">Perceptive Humanoid Parkour</a>, <a href="https://research.nvidia.com/labs/gear/aspire/">ASPIRE</a>, <a href="https://www.liuisabella.com/Recova/">Recova</a>, <a href="https://mit-han-lab.github.io/pear-blog/">PEAR</a>, <a href="https://fastrua.ai/ora/">ORA</a>, <a href="https://jianghanxiao.github.io/pixel-code-policy/index.html">Pixel Code Policy</a>.</figcaption>
-</figure>
-<section class="sec" id="overview">
-  <div class="col">
-    <h1 class="sr-only">Agentic Robotics Seminar</h1>
-    <h2>Overview</h2>
-    <p>With the advancement of coding agents (such as Astra, Fable and Gemini 4), robotics is witnessing a rapid methodological paradigm change. Agentic robotics builds on general-purpose AI agents: models that reason about a task, write and run code, call tools and learned skills through a harness, check the outcome and improve from their own experience. The new area spans code as policy, reinforcement learning, System 1 and System 2 design, distillation and efficient real-time inference (with more to come). We bring practitioners from agentic robotics together to publicly share and discuss the latest advancements in these directions. All the videos will be made public.</p>
+<section id="hero">
+  <div class="container">
+    <p class="hero-kicker">Public Seminar Series &middot; University of Michigan</p>
+    <h1>Agentic Robotics Seminar</h1>
+    <p class="hero-sub">A public talk series on agentic robotics, hosted at the University of Michigan.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#schedule">View Schedule</a>
+      <a class="btn btn-secondary" href="mailto:jun@j-lab.ai">Suggest a Speaker</a>
+    </div>
+    <figure class="teaser-frame">
+      <img src="assets/teaser.jpg" alt="Eight frames of robots at work: inserting a peg, stacking cups, climbing a box, turning a Rubik&#x27;s cube, playing mahjong, drawing on a whiteboard, solving tabletop tasks and hiding a ball under cups." width="3224" height="908">
+      <figcaption>Frames from the speakers' project videos: <a href="https://robot-agent-exploration.com/" target="_blank" rel="noopener">RAX</a>, <a href="https://cleo.blog/" target="_blank" rel="noopener">Cléo</a>, <a href="https://php-parkour.github.io/" target="_blank" rel="noopener">Perceptive Humanoid Parkour</a>, <a href="https://research.nvidia.com/labs/gear/aspire/" target="_blank" rel="noopener">ASPIRE</a>, <a href="https://www.liuisabella.com/Recova/" target="_blank" rel="noopener">Recova</a>, <a href="https://mit-han-lab.github.io/pear-blog/" target="_blank" rel="noopener">PEAR</a>, <a href="https://fastrua.ai/ora/" target="_blank" rel="noopener">ORA</a>, <a href="https://jianghanxiao.github.io/pixel-code-policy/index.html" target="_blank" rel="noopener">Pixel Code Policy</a>.</figcaption>
+    </figure>
   </div>
 </section>
-<section class="sec" id="schedule">
-  <div class="col">
-    <h2>Schedule</h2>
-    <ul class="talks">
-      <li><a class="talk" href="https://hrh6666.github.io/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/runhan-huang.jpg" alt="Portrait of Runhan Huang"></div>
-        <span class="who"><strong>Runhan Huang</strong><span>Ph.D. student, Computer Science, Harvard University</span></span>
-        <span class="what">Title to be announced<em>Related work: RAX</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-      <li><a class="talk" href="https://www.junyi42.com/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/junyi-zhang.jpg" alt="Portrait of Junyi Zhang"></div>
-        <span class="who"><strong>Junyi Zhang</strong><span>Ph.D. candidate, UC Berkeley</span></span>
-        <span class="what">Title to be announced<em>Related work: Cléo, RATs</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-      <li><a class="talk" href="https://whoknowsssss.github.io/al-folio/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/xiaoyu-huang.jpg" alt="Portrait of Xiaoyu Huang"></div>
-        <span class="who"><strong>Xiaoyu Huang</strong><span>Ph.D. student, UC Berkeley</span></span>
-        <span class="what">Title to be announced<em>Related work: Perceptive Humanoid Parkour</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-      <li><a class="talk" href="https://runyulu.com/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/runyu-lu.jpg" alt="Portrait of Runyu Lu"></div>
-        <span class="who"><strong>Runyu Lu</strong><span>Ph.D. student, Computer Science and Engineering, University of Michigan and NVIDIA GEAR Lab</span></span>
-        <span class="what">Title to be announced<em>Related work: ASPIRE</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-      <li><a class="talk" href="https://www.liuisabella.com/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/isabella-liu.jpg" alt="Portrait of Isabella Liu"></div>
-        <span class="who"><strong>Isabella Liu</strong><span>Ph.D. candidate, UC San Diego</span></span>
-        <span class="what">Title to be announced<em>Related work: Recova, ASENA</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-      <li><a class="talk" href="https://jiamingtang.me/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/jiaming-tang.jpg" alt="Portrait of Jiaming Tang"></div>
-        <span class="who"><strong>Jiaming Tang</strong><span>Ph.D. student, EECS, MIT</span></span>
-        <span class="what">Title to be announced<em>Related work: PEAR, VLASH</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-      <li><a class="talk" href="https://freemty.github.io/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/yuanbo-yang.jpg" alt="Portrait of Yuanbo Yang"></div>
-        <span class="who"><strong>Yuanbo Yang</strong><span>Ph.D. student, UC San Diego</span></span>
-        <span class="what">Title to be announced<em>Related work: ORA</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-      <li><a class="talk" href="https://jianghanxiao.github.io/">
-        <span class="when">Date TBA</span>
-        <div class="face"><img src="assets/people/hanxiao-jiang.jpg" alt="Portrait of Hanxiao Jiang"></div>
-        <span class="who"><strong>Hanxiao Jiang</strong><span>Ph.D. student, Computer Science, Columbia University</span></span>
-        <span class="what">Title to be announced<em>Related work: Pixel Code Policy</em></span>
-        <span class="status tentative">Tentative</span>
-      </a></li>
-    </ul>
+
+<section id="overview" class="section section-band">
+  <div class="container">
+    <h2 class="section-title">Overview</h2>
+    <p class="overview-copy">With the advancement of coding agents (such as Astra, Fable and Gemini 4), robotics is witnessing a rapid methodological paradigm change. Agentic robotics builds on general-purpose AI agents: models that reason about a task, write and run code, call tools and learned skills through a harness, check the outcome and improve from their own experience. The new area spans code as policy, reinforcement learning, System 1 and System 2 design, distillation and efficient real-time inference (with more to come). We bring practitioners from agentic robotics together to publicly share and discuss the latest advancements in these directions. All the videos will be made public.</p>
+    <dl class="meta-bar">
+      <div class="meta-item">
+        <dt>Format</dt>
+        <dd>Public virtual talk series</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Recordings</dt>
+        <dd>All videos will be made public</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Livestream &amp; Contact</dt>
+        <dd>Link TBA &middot; <a href="mailto:jun@j-lab.ai">jun@j-lab.ai</a></dd>
+      </div>
+    </dl>
   </div>
 </section>
-<section class="sec" id="organizers">
-  <div class="col">
-    <h2>Organizers</h2>
-    <ul class="people">
-      <li>
-        <div class="face"><img src="assets/people/jun-gao.jpg" alt="Portrait of Jun Gao"></div>
-        <span><a href="https://j-lab.ai">Jun Gao</a><em>University of Michigan</em></span>
-      </li>
-      <li>
-        <div class="face"><img src="assets/people/yuanbo-yang.jpg" alt="Portrait of Yuanbo Yang"></div>
-        <span><a href="https://freemty.github.io/">Yuanbo Yang</a><em>UC San Diego</em></span>
-      </li>
-      <li>
-        <div class="face"><img src="assets/people/siyi-chen.jpg" alt="Portrait of Siyi Chen"></div>
-        <span><a href="https://csy2077.github.io/siyichen.github.io/">Siyi Chen</a><em>University of Michigan</em></span>
-      </li>
-      <li>
-        <div class="face"><img src="assets/people/zhaoning-wang.jpg" alt="Portrait of Zhaoning Wang"></div>
-        <span><a href="https://www.zhaoningwang.com/">Zhaoning Wang</a><em>University of Michigan</em></span>
-      </li>
-    </ul>
+
+<section id="schedule" class="section">
+  <div class="container">
+    <div class="section-head-row">
+      <h2 class="section-title">Schedule</h2>
+    </div>
+    <div class="schedule-table">
+      <div class="schedule-header">
+        <div>Date</div>
+        <div>Speaker</div>
+        <div>Topic &amp; Related Work</div>
+        <div>Status</div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/runhan-huang.jpg" alt="Portrait of Runhan Huang"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://hrh6666.github.io/" target="_blank" rel="noopener">Runhan Huang</a>
+            <span class="speaker-aff">Ph.D. student, Computer Science, Harvard University</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://robot-agent-exploration.com/" target="_blank" rel="noopener">RAX</a></div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/junyi-zhang.jpg" alt="Portrait of Junyi Zhang"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://www.junyi42.com/" target="_blank" rel="noopener">Junyi Zhang</a>
+            <span class="speaker-aff">Ph.D. candidate, UC Berkeley</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://cleo.blog/" target="_blank" rel="noopener">Cléo</a>, RATs</div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/xiaoyu-huang.jpg" alt="Portrait of Xiaoyu Huang"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://whoknowsssss.github.io/al-folio/" target="_blank" rel="noopener">Xiaoyu Huang</a>
+            <span class="speaker-aff">Ph.D. student, UC Berkeley</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://php-parkour.github.io/" target="_blank" rel="noopener">Perceptive Humanoid Parkour</a></div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/runyu-lu.jpg" alt="Portrait of Runyu Lu"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://runyulu.com/" target="_blank" rel="noopener">Runyu Lu</a>
+            <span class="speaker-aff">Ph.D. student, Computer Science and Engineering, University of Michigan and NVIDIA GEAR Lab</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://research.nvidia.com/labs/gear/aspire/" target="_blank" rel="noopener">ASPIRE</a></div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/isabella-liu.jpg" alt="Portrait of Isabella Liu"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://www.liuisabella.com/" target="_blank" rel="noopener">Isabella Liu</a>
+            <span class="speaker-aff">Ph.D. candidate, UC San Diego</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://www.liuisabella.com/Recova/" target="_blank" rel="noopener">Recova</a>, ASENA</div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/jiaming-tang.jpg" alt="Portrait of Jiaming Tang"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://jiamingtang.me/" target="_blank" rel="noopener">Jiaming Tang</a>
+            <span class="speaker-aff">Ph.D. student, EECS, MIT</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://mit-han-lab.github.io/pear-blog/" target="_blank" rel="noopener">PEAR</a>, VLASH</div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/yuanbo-yang.jpg" alt="Portrait of Yuanbo Yang"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://freemty.github.io/" target="_blank" rel="noopener">Yuanbo Yang</a>
+            <span class="speaker-aff">Ph.D. student, UC San Diego</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://fastrua.ai/ora/" target="_blank" rel="noopener">ORA</a></div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+      <div class="schedule-row">
+        <div class="cell-date tba">Date TBA</div>
+        <div class="cell-speaker">
+          <div class="speaker-avatar"><img src="assets/people/hanxiao-jiang.jpg" alt="Portrait of Hanxiao Jiang"></div>
+          <div class="speaker-meta">
+            <a class="speaker-name" href="https://jianghanxiao.github.io/" target="_blank" rel="noopener">Hanxiao Jiang</a>
+            <span class="speaker-aff">Ph.D. student, Computer Science, Columbia University</span>
+          </div>
+        </div>
+        <div class="cell-topic">
+          <div class="topic-title tba">Title to be announced</div>
+          <div class="topic-related">Related work: <a href="https://jianghanxiao.github.io/pixel-code-policy/index.html" target="_blank" rel="noopener">Pixel Code Policy</a></div>
+        </div>
+        <div class="cell-status">
+          <span class="status-tag tentative">Tentative</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="present" class="section section-band">
+  <div class="container">
+    <div class="section-head-row">
+      <h2 class="section-title">Want to Present?</h2>
+      <span class="section-note">Open to speakers across agentic robotics, harnesses, RL, and real-time inference</span>
+    </div>
+    <div class="steps-strip">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <h3>Get in touch</h3>
+        <p>Write to <a href="mailto:jun@j-lab.ai">jun@j-lab.ai</a> with the topic or work you would like to present and your preferred dates.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <h3>Schedule a slot</h3>
+        <p>We confirm an available date and list your talk details on the seminar schedule.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <h3>Present</h3>
+        <p>Share your work in a public virtual talk followed by open community Q&amp;A.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="organizers" class="section">
+  <div class="container">
+    <h2 class="section-title">Organizers</h2>
+    <div class="organizers-grid">
+      <article class="organizer-card">
+        <div class="organizer-photo"><img src="assets/people/jun-gao.jpg" alt="Portrait of Jun Gao"></div>
+        <div class="organizer-name"><a href="https://j-lab.ai" target="_blank" rel="noopener">Jun Gao</a></div>
+        <div class="organizer-aff">University of Michigan</div>
+      </article>
+      <article class="organizer-card">
+        <div class="organizer-photo"><img src="assets/people/yuanbo-yang.jpg" alt="Portrait of Yuanbo Yang"></div>
+        <div class="organizer-name"><a href="https://freemty.github.io/" target="_blank" rel="noopener">Yuanbo Yang</a></div>
+        <div class="organizer-aff">UC San Diego</div>
+      </article>
+      <article class="organizer-card">
+        <div class="organizer-photo"><img src="assets/people/siyi-chen.jpg" alt="Portrait of Siyi Chen"></div>
+        <div class="organizer-name"><a href="https://csy2077.github.io/siyichen.github.io/" target="_blank" rel="noopener">Siyi Chen</a></div>
+        <div class="organizer-aff">University of Michigan</div>
+      </article>
+      <article class="organizer-card">
+        <div class="organizer-photo"><img src="assets/people/zhaoning-wang.jpg" alt="Portrait of Zhaoning Wang"></div>
+        <div class="organizer-name"><a href="https://www.zhaoningwang.com/" target="_blank" rel="noopener">Zhaoning Wang</a></div>
+        <div class="organizer-aff">University of Michigan</div>
+      </article>
+    </div>
   </div>
 </section>
 </main>
-<footer class="foot">
-  <div class="col">
-    <p class="mark">Agentic Robotics Seminar</p>
-    <p>Questions and speaker suggestions: <a href="mailto:jun@j-lab.ai">jun@j-lab.ai</a></p>
+<footer id="footer">
+  <div class="container footer-inner">
+    <span class="footer-name">Agentic Robotics Seminar</span>
+    <span>Questions and speaker suggestions: <a href="mailto:jun@j-lab.ai">jun@j-lab.ai</a></span>
   </div>
 </footer>
+<script>
+(function () {
+  var toggle = document.getElementById("nav-toggle");
+  var nav = document.getElementById("nav-menu");
+  var links = document.querySelectorAll(".nav-link");
+
+  function onScroll() {
+    var pos = (window.scrollY || document.documentElement.scrollTop) + 120;
+    links.forEach(function (link) {
+      var target = document.querySelector(link.getAttribute("href"));
+      if (!target) return;
+      var active = pos >= target.offsetTop && pos < target.offsetTop + target.offsetHeight;
+      link.classList.toggle("active", active);
+    });
+  }
+
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("nav-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    links.forEach(function (link) {
+      link.addEventListener("click", function () {
+        nav.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+</script>
 </body>
 </html>
