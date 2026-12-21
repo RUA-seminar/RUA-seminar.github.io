@@ -13,7 +13,6 @@ import datetime
 import html
 import json
 import os
-import urllib.parse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data", "seminar.json")
@@ -22,16 +21,6 @@ STATUS_LABEL = {"tentative": "Tentative", "invited": "Invited", "confirmed": "Co
 STATUS_RANK = {"confirmed": 0, "invited": 1, "tentative": 2}
 
 e = html.escape
-
-# Minimal monochrome geometric favicon
-FAVICON_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
-    "<rect width='64' height='64' rx='10' fill='#111111'/>"
-    "<path d='M18 46V26a14 14 0 0 1 28 0v20' fill='none' stroke='#ffffff' stroke-width='4.5' stroke-linecap='round'/>"
-    "<circle cx='32' cy='24' r='5' fill='#ffffff'/>"
-    "</svg>"
-)
-FAVICON_DATA_URI = "data:image/svg+xml," + urllib.parse.quote(FAVICON_SVG)
 
 MENU_ICON = (
     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
@@ -145,7 +134,7 @@ def build_header(sem):
     )
     return """<header id="header">
   <div class="header-inner">
-    <a class="brand" href="#hero"><img class="brand-logo" src="assets/logo-mark.svg" alt="" width="30" height="30"><span>RUA Seminar</span></a>
+    <a class="brand" href="#hero"><img class="brand-logo" src="assets/logo-grid.svg?v=2" alt="" width="30" height="30"><span>RUA Seminar</span></a>
     <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
       %s
     </button>
@@ -365,7 +354,7 @@ def build_schedule(sem, speakers):
                 mini_avatars.append('<span class="mini-avatar mini-initials" aria-hidden="true">%s</span>' % e(initials(sp["name"])))
         tba_rows = [render_schedule_row(sp, row_cls="schedule-row is-tba", in_drawer=True) for sp in tba]
         drawer_html = """
-    <details class="upcoming-drawer">
+    <details class="upcoming-drawer" open>
       <summary class="upcoming-summary">
         <span class="upcoming-summary-left">
           <span class="upcoming-label">Upcoming Speakers</span>
@@ -497,7 +486,7 @@ def render_page(d):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s">
-<link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+<link rel="icon" type="image/svg+xml" href="assets/logo-grid.svg?v=2">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -512,7 +501,6 @@ def render_page(d):
 """ % {
         "title": e(sem["name"]),
         "desc": e(sem["tagline"]),
-        "favicon": FAVICON_DATA_URI,
         "header": build_header(sem),
         "sections": sections,
         "footer": build_footer(sem),

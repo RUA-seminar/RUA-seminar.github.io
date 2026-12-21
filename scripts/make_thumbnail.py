@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Generate Swiss Editorial 1280x720 YouTube talk thumbnails (Scheme A + L1).
+"""Generate Swiss Minimalist 1280x720 YouTube talk thumbnails (Option 2: Inter + D2 Grid).
 
 Uses speaker metadata and portraits from data/seminar.json + assets/people/,
-bundled local editorial fonts (EB Garamond, Inter, JetBrains Mono) from
-assets/fonts/, the L1 pure Swiss gripper mark geometry, and a scannable SVG QR
-code (via segno) pointing directly to each talk's YouTube recording (or Zoom
-join link for upcoming talks).
+bundled local fonts from assets/fonts/, the D2 Swiss Kinetic Grid logo from
+assets/logo-grid.svg, and a scannable SVG QR code (via segno) pointing directly
+to each talk's YouTube recording (or Zoom join link for upcoming talks).
 
 Presets:
-    rua (default) — Scheme A: Swiss Editorial (#FFFFFF / #000000 / scalpel #C6011F line)
-    colloquium    — Scheme B: Warm University Colloquium (#F6F3EC / #0D1F3C / #9E2A2B)
-    dark          — Scheme C: Editorial Obsidian Dark (#0A0A0A / #F5F5F5 / #E53935)
+    rua (default) — Pure Inter Swiss Modernist + D2 Grid (#FFFFFF / #000000)
+    serif         — EB Garamond Editorial Poster + D2 Grid
+    colloquium    — Warm University Colloquium (#F6F3EC / #0D1F3C / #9E2A2B)
+    dark          — Editorial Obsidian Dark (#0A0A0A / #F5F5F5 / #E53935)
 
 Examples:
     python3 scripts/make_thumbnail.py --all-dated
     python3 scripts/make_thumbnail.py --all-recorded
-    python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme dark --out /tmp/preview.png
+    python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme serif --out /tmp/preview.png
 """
 import argparse
 import base64
@@ -35,12 +35,33 @@ from urllib.parse import urlparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "seminar.json")
 OUT_DIR = os.path.join(ROOT, "assets", "thumbnails")
+LOGO_GRID = os.path.join(ROOT, "assets", "logo-grid.svg")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PHOTO_TYPES = ("jpg", "jpeg", "png", "webp")
 CHANNEL_TEXT = "youtube.com/@RUASeminar"
 
 THEMES = {
     "rua": {
+        "bg": "#FFFFFF",
+        "ink": "#000000",
+        "body": "#1F1F1F",
+        "muted": "#555555",
+        "accent": "#000000",
+        "rule": "#000000",
+        "rule_soft": "#E5E5E5",
+        "zoom_color": "#000000",
+        "qr_fg": "#000000",
+        "qr_bg": "#FFFFFF",
+        "qr_border": 0,
+        "qr_pad_bg": "transparent",
+        "poster_frame": False,
+        "mat_frame": False,
+        "italic_kicker": False,
+        "pure_inter": True,
+        "series_label": "RUA Seminar",
+        "use_grid_logo": True,
+    },
+    "serif": {
         "bg": "#FFFFFF",
         "ink": "#000000",
         "body": "#1A1A1A",
@@ -56,6 +77,9 @@ THEMES = {
         "poster_frame": False,
         "mat_frame": False,
         "italic_kicker": False,
+        "pure_inter": False,
+        "series_label": "RUA Seminar",
+        "use_grid_logo": True,
     },
     "colloquium": {
         "bg": "#F6F3EC",
@@ -73,6 +97,9 @@ THEMES = {
         "poster_frame": True,
         "mat_frame": True,
         "italic_kicker": True,
+        "pure_inter": False,
+        "series_label": "Robot Use Agent Seminar",
+        "use_grid_logo": False,
     },
     "dark": {
         "bg": "#0A0A0A",
@@ -90,6 +117,9 @@ THEMES = {
         "poster_frame": False,
         "mat_frame": False,
         "italic_kicker": False,
+        "pure_inter": True,
+        "series_label": "RUA Seminar",
+        "use_grid_logo": True,
     },
 }
 
@@ -208,22 +238,57 @@ def build_html(sp, sem, ep, theme_cfg, title_override=None, subtitle_override=No
     zoom_url = zoom_override if zoom_override is not None else (sp.get("join_url") or sem.get("join_url") or "")
     passcode = passcode_override if passcode_override is not None else (sp.get("join_passcode") or sem.get("join_passcode") or "")
 
-    # Adaptive EB Garamond sizing for crisp Swiss poster hierarchy
+    pure_inter = theme_cfg.get("pure_inter", True)
     head_len = len(head)
-    if head_len <= 10:
-        head_size = "76px"
-    elif head_len <= 22:
-        head_size = "62px"
-    else:
-        head_size = "52px"
-
     sub_len = len(sub)
-    if sub_len <= 44:
-        sub_size = "46px"
-    elif sub_len <= 64:
-        sub_size = "40px"
+    if pure_inter:
+        if head_len <= 10:
+            head_size = "74px"
+        elif head_len <= 22:
+            head_size = "58px"
+        else:
+            head_size = "48px"
+        if sub_len <= 44:
+            sub_size = "40px"
+        elif sub_len <= 64:
+            sub_size = "35px"
+        else:
+            sub_size = "30px"
+        title_font = '"Inter", -apple-system, sans-serif'
+        title_weight = "700"
+        title_track = "-0.04em"
+        sub_track = "-0.025em"
+        sub_lh = "1.18"
+        name_font = '"Inter", -apple-system, sans-serif'
+        name_size = "32px"
+        name_weight = "600"
+        name_track = "-0.025em"
+        meta_font = '"Inter", -apple-system, sans-serif'
+        rule_h = "2px"
     else:
-        sub_size = "35px"
+        if head_len <= 10:
+            head_size = "76px"
+        elif head_len <= 22:
+            head_size = "62px"
+        else:
+            head_size = "52px"
+        if sub_len <= 44:
+            sub_size = "46px"
+        elif sub_len <= 64:
+            sub_size = "40px"
+        else:
+            sub_size = "35px"
+        title_font = '"EB Garamond", Georgia, serif'
+        title_weight = "500"
+        title_track = "-0.02em"
+        sub_track = "-0.012em"
+        sub_lh = "1.14"
+        name_font = '"EB Garamond", Georgia, serif'
+        name_size = "38px"
+        name_weight = "500"
+        name_track = "-0.01em"
+        meta_font = '"JetBrains Mono", monospace'
+        rule_h = "3px"
 
     ep_label = f"NO. {ep:02d}" if ep is not None else "SEMINAR"
     if theme_cfg["italic_kicker"]:
@@ -235,7 +300,11 @@ def build_html(sp, sem, ep, theme_cfg, title_override=None, subtitle_override=No
     else:
         portrait_html = f'<div class="portrait-fallback">{e(initials(sp["name"]))}</div>'
 
-    mark_svg = L1_MARK_SVG.format(ink=theme_cfg["ink"], accent=theme_cfg["accent"])
+    if theme_cfg.get("use_grid_logo") and os.path.exists(LOGO_GRID):
+        with open(LOGO_GRID, encoding="utf-8") as f:
+            mark_svg = f.read()
+    else:
+        mark_svg = L1_MARK_SVG.format(ink=theme_cfg["ink"], accent=theme_cfg["accent"])
 
     actual_qr_url = resolve_qr_url(sp, sem, qr_url)
     qr_svg = qr_svg_inline(
@@ -262,39 +331,13 @@ def build_html(sp, sem, ep, theme_cfg, title_override=None, subtitle_override=No
         zoom_html = '<div class="m-zoom">rua-seminar.github.io</div>'
         sub_meta_html = f'<div class="m-sub">{CHANNEL_TEXT}</div>'
 
-    f_eb_n = font_data_uri("eb-garamond-normal.woff2")
-    f_eb_i = font_data_uri("eb-garamond-italic.woff2")
     f_inter = font_data_uri("inter-normal.woff2")
-    f_mono = font_data_uri("jetbrains-mono-normal.woff2")
-    sub_html = f'<p class="subtitle">{e(sub)}</p>' if sub else ""
-
-    if theme_cfg["poster_frame"]:
-        masthead_html = f"""<div class="masthead colloquium-masthead">
-      <div class="series-italic">Robot Use Agent Seminar</div>
-      <div class="series-ep">{e(ep_label)}</div>
-    </div>"""
-        red_rule_html = ""
-        outer_open = '<div class="outer"><div class="page framed">'
-        outer_close = "</div></div>"
-    else:
-        masthead_html = f"""<div class="masthead">
-      {mark_svg}
-      <div class="series">Robot Use Agent Seminar</div>
-      <div class="series-ep">{e(ep_label)}</div>
-    </div>"""
-        red_rule_html = '<div class="red-rule"></div>'
-        outer_open = '<div class="page">'
-        outer_close = "</div>"
-
-    portrait_cls = "portrait mat" if theme_cfg["mat_frame"] else "portrait"
-    caption_cls = "speaker-caption centered" if theme_cfg["mat_frame"] else "speaker-caption"
-    aff_style = "font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 21px;" if theme_cfg["italic_kicker"] else ""
-
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<style>
+    extra_fonts = ""
+    if not pure_inter:
+        f_eb_n = font_data_uri("eb-garamond-normal.woff2")
+        f_eb_i = font_data_uri("eb-garamond-italic.woff2")
+        f_mono = font_data_uri("jetbrains-mono-normal.woff2")
+        extra_fonts = f"""
 @font-face {{
   font-family: "EB Garamond";
   src: url("{f_eb_n}") format("woff2");
@@ -308,17 +351,48 @@ def build_html(sp, sem, ep, theme_cfg, title_override=None, subtitle_override=No
   font-style: italic;
 }}
 @font-face {{
-  font-family: "Inter";
-  src: url("{f_inter}") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-}}
-@font-face {{
   font-family: "JetBrains Mono";
   src: url("{f_mono}") format("woff2");
   font-weight: 100 800;
   font-style: normal;
-}}
+}}"""
+
+    sub_html = f'<p class="subtitle">{e(sub)}</p>' if sub else ""
+    series_label = theme_cfg.get("series_label", "RUA Seminar")
+
+    if theme_cfg["poster_frame"]:
+        masthead_html = f"""<div class="masthead colloquium-masthead">
+      <div class="series-italic">{e(series_label)}</div>
+      <div class="series-ep">{e(ep_label)}</div>
+    </div>"""
+        accent_rule_html = ""
+        outer_open = '<div class="outer"><div class="page framed">'
+        outer_close = "</div></div>"
+    else:
+        masthead_html = f"""<div class="masthead">
+      {mark_svg}
+      <div class="series">{e(series_label)}</div>
+      <div class="series-ep">{e(ep_label)}</div>
+    </div>"""
+        accent_rule_html = '<div class="accent-rule"></div>'
+        outer_open = '<div class="page">'
+        outer_close = "</div>"
+
+    portrait_cls = "portrait mat" if theme_cfg["mat_frame"] else "portrait"
+    caption_cls = "speaker-caption centered" if theme_cfg["mat_frame"] else "speaker-caption"
+    aff_style = "font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 21px;" if theme_cfg["italic_kicker"] else ""
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face {{
+  font-family: "Inter";
+  src: url("{f_inter}") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}}{extra_fonts}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{
   width: 1280px;
@@ -389,7 +463,8 @@ html, body {{
   letter-spacing: 0.01em;
 }}
 .series-ep {{
-  font-family: "JetBrains Mono", monospace;
+  font-family: {meta_font};
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 500;
   color: {theme_cfg["muted"]};
@@ -400,27 +475,27 @@ html, body {{
 .title-wrap {{
   padding: 12px 0;
 }}
-.red-rule {{
+.accent-rule {{
   width: 34px;
-  height: 3px;
+  height: {rule_h};
   background: {theme_cfg["accent"]};
   margin-bottom: 24px;
 }}
 .title {{
-  font-family: "EB Garamond", Georgia, serif;
+  font-family: {title_font};
   font-size: {head_size};
-  font-weight: 500;
-  line-height: 0.99;
-  letter-spacing: -0.02em;
+  font-weight: {title_weight};
+  line-height: 1.0;
+  letter-spacing: {title_track};
   color: {theme_cfg["ink"]};
   margin-bottom: 18px;
 }}
 .subtitle {{
-  font-family: "EB Garamond", Georgia, serif;
+  font-family: {title_font};
   font-size: {sub_size};
   font-weight: 400;
-  line-height: 1.14;
-  letter-spacing: -0.012em;
+  line-height: {sub_lh};
+  letter-spacing: {sub_track};
   color: {theme_cfg["body"]};
   max-width: 660px;
 }}
@@ -452,12 +527,14 @@ html, body {{
   font-size: 27px;
   font-weight: 600;
   line-height: 1.16;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: {theme_cfg["ink"]};
   white-space: nowrap;
 }}
 .m-zoom {{
-  font-family: "JetBrains Mono", monospace;
+  font-family: {meta_font};
+  font-variant-numeric: tabular-nums;
   font-size: 19px;
   font-weight: 500;
   line-height: 1.25;
@@ -505,9 +582,9 @@ html, body {{
   height: 100%;
   display: grid;
   place-items: center;
-  font-family: "EB Garamond", Georgia, serif;
+  font-family: {title_font};
   font-size: 96px;
-  font-weight: 500;
+  font-weight: 600;
   color: {theme_cfg["ink"]};
 }}
 .speaker-caption {{
@@ -522,11 +599,11 @@ html, body {{
   text-align: center;
 }}
 .sp-name {{
-  font-family: "EB Garamond", Georgia, serif;
-  font-size: 38px;
-  font-weight: 500;
+  font-family: {name_font};
+  font-size: {name_size};
+  font-weight: {name_weight};
   line-height: 1.08;
-  letter-spacing: -0.01em;
+  letter-spacing: {name_track};
   color: {theme_cfg["ink"]};
 }}
 .sp-aff {{
@@ -544,7 +621,7 @@ html, body {{
   <div class="left">
     {masthead_html}
     <div class="title-wrap">
-      {red_rule_html}
+      {accent_rule_html}
       <h1 class="title">{e(head)}</h1>
       {sub_html}
     </div>
@@ -681,7 +758,7 @@ def resolve_theme(args):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Generate Swiss Editorial 1280x720 talk thumbnails from data/seminar.json")
+    p = argparse.ArgumentParser(description="Generate Swiss Minimalist 1280x720 talk thumbnails from data/seminar.json")
     p.add_argument("slug", nargs="?", help="Speaker slug in data/seminar.json")
     p.add_argument("--all-recorded", action="store_true", help="Generate thumbnails for all speakers with video_url")
     p.add_argument("--all-dated", action="store_true", help="Generate thumbnails for all speakers with date and talk_title")

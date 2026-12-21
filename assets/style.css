@@ -1,22 +1,7 @@
 /* Robot Use Agent Seminar
-   Swiss Editorial layout (Scheme A + L1): pure white & absolute black,
-   scalpel crimson (#c6011f) reserved for hairline rules and micro-badges,
-   sharp geometry, bundled EB Garamond / Inter / JetBrains Mono fonts. */
+   Swiss Minimalist layout: single Inter typeface, pure #FFFFFF canvas,
+   crisp 1px hairlines, uniform outlined controls, sharp geometry. */
 
-@font-face {
-  font-family: "EB Garamond";
-  src: url("fonts/eb-garamond-normal.woff2") format("woff2");
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "EB Garamond";
-  src: url("fonts/eb-garamond-italic.woff2") format("woff2");
-  font-weight: 400 800;
-  font-style: italic;
-  font-display: swap;
-}
 @font-face {
   font-family: "Inter";
   src: url("fonts/inter-normal.woff2") format("woff2");
@@ -24,28 +9,18 @@
   font-style: normal;
   font-display: swap;
 }
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("fonts/jetbrains-mono-normal.woff2") format("woff2");
-  font-weight: 100 800;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   --bg: #ffffff;
-  --bg-alt: #f8f8f8;
+  --bg-alt: #ffffff;
   --ink: #000000;
   --body: #2b2b2b;
   --muted: #666666;
   --nav-ink: #444444;
-  --accent: #c6011f;
-  --border: #e2e2e2;
+  --border: #e5e5e5;
   --border-strong: #000000;
 
-  --display: "EB Garamond", Georgia, serif;
   --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --container: 68rem;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
@@ -154,7 +129,7 @@ a:hover {
   right: 0;
   bottom: 0;
   height: 1.5px;
-  background: var(--accent);
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.2s ease;
@@ -195,11 +170,11 @@ a:hover {
   margin-bottom: clamp(1.5rem, 3vw, 2.15rem);
 }
 #hero h1 {
-  font-family: var(--display);
-  font-size: clamp(2.25rem, 4vw, 3.1rem);
-  font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  font-family: var(--sans);
+  font-size: clamp(1.95rem, 3.6vw, 2.65rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   color: var(--ink);
   margin-bottom: 0;
 }
@@ -222,26 +197,17 @@ a:hover {
   border: 1px solid transparent;
   cursor: pointer;
 }
-.btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #ffffff;
-}
-.btn-primary:hover {
-  background: #27272a;
-  border-color: #27272a;
-  color: #ffffff;
-  text-decoration: none;
-}
+.btn-primary,
 .btn-secondary {
   background: var(--bg);
   border-color: #d4d4d8;
   color: var(--ink);
 }
+.btn-primary:hover,
 .btn-secondary:hover {
-  background: var(--bg-alt);
+  background: var(--ink);
   border-color: var(--ink);
-  color: var(--ink);
+  color: #ffffff;
   text-decoration: none;
 }
 
@@ -279,21 +245,13 @@ a:hover {
   border-bottom: 1px solid var(--border);
 }
 .section-title {
-  font-family: var(--display);
-  font-size: 1.95rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-family: var(--sans);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   color: var(--ink);
   margin-bottom: 1.1rem;
-}
-.section-title::before {
-  content: "";
-  display: block;
-  width: 24px;
-  height: 2px;
-  background: var(--accent);
-  margin-bottom: 0.6rem;
 }
 .section-head-row {
   display: flex;
@@ -327,8 +285,9 @@ a:hover {
   gap: 1.25rem 2rem;
 }
 .meta-item dt {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -356,7 +315,7 @@ a:hover {
   background: transparent;
   border-bottom: 1.5px solid var(--border-strong);
   padding: 0.7rem 1rem;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -369,23 +328,21 @@ a:hover {
 }
 .schedule-row {
   padding: 1.25rem 1rem;
-  border-left: 2px solid transparent;
   border-bottom: 1px solid var(--border);
+  background: #ffffff;
   transition: background-color 0.15s ease;
 }
-.schedule-row.is-upcoming {
-  border-left-color: var(--accent);
-  background: #ffffff;
-}
+.schedule-row.is-upcoming,
 .schedule-row.is-past {
-  background: #fafafa;
+  background: #ffffff;
 }
 .schedule-row:hover {
-  background: #ffffff;
+  background: #fafafa;
 }
 .cell-date {
-  font-family: var(--mono);
-  font-size: 0.82rem;
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
   line-height: 1.45;
   color: var(--ink);
   font-weight: 500;
@@ -396,17 +353,14 @@ a:hover {
   font-weight: 400;
 }
 .date-tag {
-  display: inline-block;
-  margin-top: 0.35rem;
-  padding: 0.14rem 0.42rem;
-  background: var(--accent);
-  color: #ffffff;
-  border-radius: 1px;
-  font-family: var(--mono);
-  font-size: 0.64rem;
+  display: block;
+  margin-top: 0.28rem;
+  font-family: var(--sans);
+  font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--muted);
   line-height: 1.3;
 }
 .cell-speaker {
@@ -468,15 +422,14 @@ a.speaker-name:hover {
   min-width: 0;
 }
 .topic-title {
-  font-family: var(--display);
-  font-size: 1.24rem;
+  font-family: var(--sans);
+  font-size: 0.98rem;
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  line-height: 1.48;
   color: var(--ink);
 }
 .upcoming-body .topic-title {
-  font-size: 1.12rem;
+  font-size: 0.95rem;
 }
 .topic-title.tba-work {
   font-weight: 500;
@@ -517,20 +470,21 @@ a.speaker-name:hover {
   font-size: 0.88rem;
 }
 
-/* ---------- expandable upcoming speakers drawer ---------- */
+/* ---------- expandable upcoming speakers drawer (flush + identical row format) ---------- */
 .upcoming-drawer {
-  margin-top: 1.5rem;
-  background: var(--bg-alt);
-  border: 1px solid var(--border);
+  margin-top: 0;
+  background: transparent;
+  border: 0;
   border-radius: 0;
-  overflow: hidden;
 }
 .upcoming-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
   cursor: pointer;
   list-style: none;
   transition: background-color 0.15s ease;
@@ -542,7 +496,7 @@ a.speaker-name:hover {
   content: "";
 }
 .upcoming-summary:hover {
-  background: #f2f2f2;
+  background: #fafafa;
 }
 .upcoming-summary-left {
   display: flex;
@@ -557,8 +511,9 @@ a.speaker-name:hover {
   color: var(--ink);
 }
 .upcoming-count {
-  font-family: var(--mono);
-  font-size: 0.76rem;
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 .avatar-stack {
@@ -594,20 +549,15 @@ a.speaker-name:hover {
 .upcoming-drawer .toggle-close { display: none; }
 .upcoming-drawer[open] .toggle-open { display: none; }
 .upcoming-drawer[open] .toggle-close { display: inline; }
+.upcoming-drawer[open] .avatar-stack { display: none; }
 .upcoming-body .schedule-row {
-  background: transparent;
-  border-top: 1px solid #e6e8ee;
-  border-bottom: 0;
-  padding: 1.1rem 1.25rem;
+  background: #ffffff;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 1rem;
 }
 .upcoming-body .schedule-row:hover {
-  background: rgba(255, 255, 255, 0.55);
-}
-.upcoming-body .speaker-name {
-  color: var(--body);
-}
-.upcoming-body .cell-resources a {
-  color: var(--body);
+  background: #fafafa;
 }
 
 /* ---------- want to present (3-column typographic strip) ---------- */
@@ -622,7 +572,8 @@ a.speaker-name:hover {
   padding-top: 1rem;
 }
 .step-num {
-  font-family: var(--mono);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -774,7 +725,7 @@ a.organizer-photo:hover {
     padding: 1.05rem 0.25rem;
   }
   .upcoming-body .schedule-row {
-    padding: 1rem 1rem;
+    padding: 1.05rem 0.25rem;
   }
   .cell-date {
     text-align: left;

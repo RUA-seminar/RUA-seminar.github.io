@@ -1,30 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RUA — Robot Use Agent">
-  <!-- L1 Pure Swiss Gripper + loop mark centered at x=120 -->
-  <g transform="translate(62, 28) scale(1.8125)">
-    <path d="M 40.5 9.1 A 24.5 24.5 0 1 1 23.5 9.1"
-          fill="none" stroke="#000000" stroke-width="3.2" stroke-linecap="round"/>
-    <polygon points="36.2,7.5 43.2,6.2 40.8,13.1" fill="#000000"/>
-    <line x1="32" y1="6.5" x2="32" y2="21"
-          stroke="#000000" stroke-width="4.2" stroke-linecap="round"/>
-    <rect x="17.5" y="19" width="29" height="5.2" rx="1.6" fill="#000000"/>
-    <path d="M 20.5 23 V 34.5 L 25.2 40.5 V 43.2"
-          fill="none" stroke="#000000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 43.5 23 V 34.5 L 38.8 40.5 V 43.2"
-          fill="none" stroke="#000000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="32" cy="37" r="4.8" fill="#C6011F"/>
-  </g>
-  <text x="120" y="182"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RUA Seminar">
+  <!-- Pure white safe background for circular YouTube avatar crop -->
+  <rect width="240" height="240" fill="#FFFFFF"/>
+  <!-- Top 3 architectural grid modules (corners at r=96.3 inside r=120 circle) -->
+  <rect x="56" y="48" width="38" height="38" fill="#111111"/>
+  <rect x="101" y="48" width="38" height="38" fill="#D4D4D8"/>
+  <rect x="146" y="48" width="38" height="38" fill="#C6011F"/>
+  <!-- Center knockout band: bold RUA + tracked SEMINAR -->
+  <text x="120" y="126"
         text-anchor="middle"
-        font-family="EB Garamond, Georgia, serif"
+        font-family="Inter, Helvetica Neue, Arial, sans-serif"
         font-size="48"
-        font-weight="600"
-        letter-spacing="2.4"
+        font-weight="900"
+        letter-spacing="-1"
         fill="#000000">RUA</text>
-  <text x="120" y="206"
+  <text x="122" y="145"
         text-anchor="middle"
-        font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
-        font-size="11.5"
-        font-weight="500"
-        letter-spacing="2.6"
-        fill="#555555">ROBOT USE AGENT</text>
+        font-family="Inter, Helvetica Neue, Arial, sans-serif"
+        font-size="12"
+        font-weight="700"
+        letter-spacing="4.2"
+        fill="#444444">SEMINAR</text>
+  <!-- Bottom 3 architectural grid modules (mirrored symmetry) -->
+  <rect x="56" y="154" width="38" height="38" fill="#C6011F"/>
+  <rect x="101" y="154" width="38" height="38" fill="#111111"/>
+  <rect x="146" y="154" width="38" height="38" fill="#D4D4D8"/>
 </svg>
