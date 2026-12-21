@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Generate YouTube-ready 1280x720 talk thumbnails for Robot Use Agent Seminar.
+"""Generate crisp, high-contrast 1280x720 YouTube talk thumbnails.
 
 Uses speaker metadata and portraits from data/seminar.json + assets/people/,
-the pure-code 2.5D logo mark from assets/logo-mark.svg, bundled local fonts
-from assets/fonts/, and a scannable SVG QR code (via segno when installed).
-Renders cleanly via headless Google Chrome CDP.
+the bold pure-code badge from assets/logo-mark.svg, bundled local fonts from
+assets/fonts/, and a scannable SVG QR code pointing directly to each talk's
+YouTube recording URL (via segno when installed).
 
 Examples:
     python3 scripts/make_thumbnail.py --all-recorded
-    python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme rua
-    python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme dark --accent "#E53935" \
-        --out /tmp/preview.png
+    python3 scripts/make_thumbnail.py runhan-huang --ep 1
+    python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme dark --out /tmp/preview.png
 """
 import argparse
 import base64
@@ -33,95 +32,39 @@ OUT_DIR = os.path.join(ROOT, "assets", "thumbnails")
 LOGO_MARK = os.path.join(ROOT, "assets", "logo-mark.svg")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PHOTO_TYPES = ("jpg", "jpeg", "png", "webp")
+CHANNEL_TEXT = "youtube.com/@RUASeminarSeries"
 
 THEMES = {
     "rua": {
-        "bg": "#F7F9FC",
-        "bg_css": "linear-gradient(135deg, #FFFFFF 0%, #F7F9FC 55%, #ECEFF5 100%)",
-        "ink": "#111111",
-        "sub_ink": "#1E293B",
-        "muted": "#475569",
-        "accent": "#C6011F",
-        "bar_rest": "#111111",
-        "border": "#D6DCE6",
-        "grid": "rgba(15, 23, 42, 0.032)",
-        "card_bg": "#FFFFFF",
-        "mat_shadow": "0 14px 32px rgba(15, 23, 42, 0.09)",
-        "ribbon_a": "#E3E8F0",
-        "ribbon_b": "#CFD7E4",
-        "ribbon_op": "0.52",
-        "qr_fg": "#111111",
-        "qr_bg": "#FFFFFF",
-    },
-    "swiss": {
-        "bg": "#FAFAFA",
-        "bg_css": "#FAFAFA",
-        "ink": "#111111",
-        "sub_ink": "#27272A",
-        "muted": "#52525B",
-        "accent": "#C6011F",
-        "bar_rest": "#C6011F",
-        "border": "#E4E4E7",
-        "grid": "rgba(17, 17, 17, 0.036)",
-        "card_bg": "#FFFFFF",
-        "mat_shadow": "0 8px 20px rgba(17, 17, 17, 0.06)",
-        "ribbon_a": "#ECEEF2",
-        "ribbon_b": "#DFE3EA",
-        "ribbon_op": "0.35",
-        "qr_fg": "#111111",
-        "qr_bg": "#FFFFFF",
-    },
-    "paper": {
         "bg": "#FFFFFF",
-        "bg_css": "#FFFFFF",
         "ink": "#111111",
-        "sub_ink": "#27272A",
         "muted": "#52525B",
-        "accent": "#111111",
+        "accent": "#C6011F",
         "bar_rest": "#111111",
         "border": "#E4E4E7",
-        "grid": "rgba(17, 17, 17, 0.03)",
-        "card_bg": "#F7F7F8",
-        "mat_shadow": "none",
-        "ribbon_a": "#F1F3F5",
-        "ribbon_b": "#E4E7EC",
-        "ribbon_op": "0.35",
+        "photo_border": "#D4D4D8",
         "qr_fg": "#111111",
         "qr_bg": "#FFFFFF",
     },
     "dark": {
-        "bg": "#0C0D10",
-        "bg_css": "linear-gradient(135deg, #13151B 0%, #0C0D10 60%, #090A0D 100%)",
-        "ink": "#F8FAFC",
-        "sub_ink": "#CBD5E1",
-        "muted": "#94A3B8",
+        "bg": "#0B0C0E",
+        "ink": "#FFFFFF",
+        "muted": "#A1A1AA",
         "accent": "#E53935",
         "bar_rest": "#27272A",
-        "border": "#272A34",
-        "grid": "rgba(255, 255, 255, 0.035)",
-        "card_bg": "#151821",
-        "mat_shadow": "0 16px 36px rgba(0, 0, 0, 0.45)",
-        "ribbon_a": "#1B1F2A",
-        "ribbon_b": "#13161E",
-        "ribbon_op": "0.85",
-        "qr_fg": "#0C0D10",
+        "border": "#27272A",
+        "photo_border": "#3F3F46",
+        "qr_fg": "#0B0C0E",
         "qr_bg": "#FFFFFF",
     },
     "slate": {
-        "bg": "#F8FAFC",
-        "bg_css": "linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 55%, #EFF4FA 100%)",
+        "bg": "#FFFFFF",
         "ink": "#0F172A",
-        "sub_ink": "#1E293B",
         "muted": "#475569",
         "accent": "#1D4ED8",
         "bar_rest": "#0F172A",
         "border": "#CBD5E1",
-        "grid": "rgba(15, 23, 42, 0.035)",
-        "card_bg": "#FFFFFF",
-        "mat_shadow": "0 14px 32px rgba(15, 23, 42, 0.08)",
-        "ribbon_a": "#E2E8F0",
-        "ribbon_b": "#CBD5E1",
-        "ribbon_op": "0.45",
+        "photo_border": "#CBD5E1",
         "qr_fg": "#0F172A",
         "qr_bg": "#FFFFFF",
     },
@@ -196,8 +139,16 @@ def initials(name):
     return "".join(w[0] for w in name.split()[:2]).upper()
 
 
+def resolve_qr_url(sp, explicit_qr_url):
+    if explicit_qr_url:
+        return explicit_qr_url
+    if sp.get("video_url"):
+        return sp["video_url"]
+    return "https://rua-seminar.github.io/"
+
+
 def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
-               date_override=None, time_override=None, qr_url="https://rua-seminar.github.io/"):
+               date_override=None, time_override=None, qr_url=None):
     raw_title = title_override if title_override is not None else (sp.get("talk_title") or sp.get("known_for") or "")
     head, sub = split_title(raw_title, sp.get("known_for", ""))
     if subtitle_override is not None:
@@ -209,24 +160,25 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
     else:
         date_str = e(date_str)
 
-    # Adaptive font sizing for longer titles/subtitles
+    # Large, bold typography sized for crisp small-card YouTube legibility
     head_len = len(head)
     if head_len <= 10:
-        head_size = "70px"
+        head_size = "92px"
     elif head_len <= 20:
-        head_size = "56px"
+        head_size = "68px"
     else:
-        head_size = "46px"
+        head_size = "54px"
 
     sub_len = len(sub)
     if sub_len <= 44:
-        sub_size = "37px"
+        sub_size = "48px"
     elif sub_len <= 64:
-        sub_size = "33px"
+        sub_size = "42px"
     else:
-        sub_size = "29px"
+        sub_size = "36px"
 
-    ep_label = f"EP. {ep:02d}" if ep is not None else "TALK"
+    ep_num = f"{ep:02d}" if ep is not None else ""
+    ep_html = f'<span class="series-num">{ep_num}</span>' if ep_num else ""
 
     photo_path = find_photo(sp["slug"])
     if photo_path:
@@ -238,13 +190,16 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
     if os.path.exists(LOGO_MARK):
         logo_html = f'<img class="series-logo" src="{image_data_uri(LOGO_MARK)}" alt="">'
 
-    qr_svg = qr_svg_inline(qr_url, fg=theme_cfg["qr_fg"], bg=theme_cfg["qr_bg"])
-    qr_block = f'<div class="qr-box">{qr_svg}</div>' if qr_svg else ""
+    actual_qr_url = resolve_qr_url(sp, qr_url)
+    qr_svg = qr_svg_inline(actual_qr_url, fg=theme_cfg["qr_fg"], bg=theme_cfg["qr_bg"])
+    qr_caption = "SCAN FOR VIDEO" if sp.get("video_url") and not qr_url else "SCAN FOR SITE"
+    qr_block = (
+        f'<div class="qr-box" aria-label="QR code for {e(actual_qr_url)}">{qr_svg}</div>'
+        if qr_svg else ""
+    )
 
     f_sans_n = font_data_uri("instrument-sans-latin-wght-normal.woff2")
     f_sans_i = font_data_uri("instrument-sans-latin-wght-italic.woff2")
-    f_pop = font_data_uri("poppins-latin-500-normal.woff2")
-
     sub_html = f'<p class="talk-subtitle">{e(sub)}</p>' if sub else ""
 
     return f"""<!doctype html>
@@ -264,11 +219,6 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
   font-weight: 400 700;
   font-style: italic;
 }}
-@font-face {{
-  font-family: "Poppins";
-  src: url("{f_pop}") format("woff2");
-  font-weight: 500;
-}}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{
   width: 1280px;
@@ -283,57 +233,27 @@ html, body {{
   position: relative;
   width: 1280px;
   height: 720px;
-  background: {theme_cfg["bg_css"]};
-  overflow: hidden;
+  background: {theme_cfg["bg"]};
+  padding: 36px 46px 34px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 432px;
+  column-gap: 40px;
 }}
-/* Subtle 40px architectural hairline grid */
-.bg-grid {{
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, {theme_cfg["grid"]} 1px, transparent 1px),
-    linear-gradient(to bottom, {theme_cfg["grid"]} 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none;
-}}
-/* Pure-code subtle 45-deg layered titanium motif echoing RUA folded ribbon logo */
-.bg-motif {{
-  position: absolute;
-  right: -60px;
-  top: -80px;
-  width: 760px;
-  height: 880px;
-  pointer-events: none;
-  opacity: {theme_cfg["ribbon_op"]};
-}}
-/* Dual-tone architectural top bar: crimson lead + obsidian bar */
 .top-accent {{
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 6px;
+  height: 8px;
   background: {theme_cfg["bar_rest"]};
-  z-index: 3;
 }}
 .top-accent-lead {{
   position: absolute;
   top: 0;
   left: 0;
-  width: 156px;
-  height: 6px;
+  width: 240px;
+  height: 8px;
   background: {theme_cfg["accent"]};
-  z-index: 4;
-}}
-.content {{
-  position: relative;
-  z-index: 2;
-  width: 1280px;
-  height: 720px;
-  padding: 46px 58px 44px 62px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  column-gap: 48px;
 }}
 .left {{
   display: flex;
@@ -344,89 +264,58 @@ html, body {{
 .series-row {{
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }}
 .series-logo {{
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   display: block;
   flex: none;
 }}
-.series-wordmark {{
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}}
-.series-title {{
-  font-size: 18px;
+.series-heading {{
+  font-size: 40px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: {theme_cfg["ink"]};
 }}
-.series-sep {{
-  width: 1.5px;
-  height: 15px;
-  background: {theme_cfg["border"]};
-}}
-.series-sub {{
-  font-family: "Poppins", "Instrument Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: {theme_cfg["muted"]};
-}}
-.ep-tag {{
-  margin-left: 4px;
-  padding: 4px 11px;
-  border-radius: 3px;
-  border: 1.5px solid {theme_cfg["accent"]};
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.series-num {{
   color: {theme_cfg["accent"]};
-  background: {theme_cfg["card_bg"]};
+  margin-left: 8px;
 }}
 .title-block {{
-  padding: 14px 0 18px;
+  padding: 12px 0 10px;
 }}
 .talk-head {{
   font-size: {head_size};
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.028em;
-  color: {theme_cfg["ink"]};
-  margin-bottom: 18px;
-}}
-.talk-head .colon {{
+  line-height: 1.03;
+  letter-spacing: -0.03em;
   color: {theme_cfg["accent"]};
+  margin-bottom: 16px;
 }}
 .talk-subtitle {{
   font-size: {sub_size};
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  color: {theme_cfg["sub_ink"]};
-  max-width: 720px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: {theme_cfg["ink"]};
 }}
 .meta-row {{
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding-top: 22px;
-  border-top: 1px solid {theme_cfg["border"]};
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 2px solid {theme_cfg["border"]};
 }}
 .qr-box {{
-  width: 76px;
-  height: 76px;
+  width: 106px;
+  height: 106px;
   flex: none;
   padding: 4px;
-  border-radius: 5px;
-  border: 1px solid {theme_cfg["border"]};
+  border-radius: 4px;
+  border: 2px solid {theme_cfg["ink"]};
   background: {theme_cfg["qr_bg"]};
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -440,48 +329,44 @@ html, body {{
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
+}}
+.meta-kicker {{
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: {theme_cfg["accent"]};
 }}
 .meta-date {{
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   color: {theme_cfg["ink"]};
 }}
 .meta-urls {{
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 14px;
-  letter-spacing: 0.01em;
+  font-size: 17px;
+  font-weight: 500;
   color: {theme_cfg["muted"]};
+  white-space: nowrap;
 }}
-.meta-urls span.sep {{
-  margin: 0 8px;
-  color: {theme_cfg["accent"]};
-}}
-/* Elevated architectural portrait mat card, well clear of YouTube bottom-right badge */
 .right {{
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: 38px;
-  padding-bottom: 72px;
-}}
-.portrait-mat {{
-  width: 348px;
-  height: 348px;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid {theme_cfg["border"]};
-  background: {theme_cfg["card_bg"]};
-  box-shadow: {theme_cfg["mat_shadow"]};
-  margin-bottom: 22px;
+  padding-top: 10px;
 }}
 .portrait-frame {{
-  width: 100%;
-  height: 100%;
-  border-radius: 4px;
+  width: 424px;
+  height: 424px;
+  border-radius: 6px;
+  border: 1.5px solid {theme_cfg["photo_border"]};
   overflow: hidden;
-  background: #ECEFF5;
+  background: #F4F4F5;
+  margin-bottom: 18px;
 }}
 .portrait-frame img {{
   width: 100%;
@@ -494,69 +379,54 @@ html, body {{
   height: 100%;
   display: grid;
   place-items: center;
-  font-size: 72px;
+  font-size: 96px;
   font-weight: 700;
   color: {theme_cfg["ink"]};
 }}
 .speaker-name {{
-  font-size: 30px;
+  font-size: 38px;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
   color: {theme_cfg["ink"]};
   text-align: center;
 }}
 .speaker-aff {{
-  margin-top: 7px;
-  font-size: 19px;
+  margin-top: 6px;
+  font-size: 24px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.25;
   color: {theme_cfg["muted"]};
   text-align: center;
-  max-width: 348px;
 }}
 </style>
 </head>
 <body>
 <div class="canvas">
-  <div class="bg-grid"></div>
-  <svg class="bg-motif" viewBox="0 0 760 880" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <polygon points="180,880 760,300 760,490 370,880" fill="{theme_cfg["ribbon_a"]}"/>
-    <polygon points="370,880 760,490 760,640 520,880" fill="{theme_cfg["ribbon_b"]}"/>
-    <polygon points="320,0 760,440 760,260 500,0" fill="{theme_cfg["ribbon_a"]}" opacity="0.5"/>
-  </svg>
   <div class="top-accent"></div>
   <div class="top-accent-lead"></div>
-  <div class="content">
-    <div class="left">
-      <div class="series-row">
-        {logo_html}
-        <div class="series-wordmark">
-          <span class="series-title">RUA Seminar</span>
-          <span class="series-sep"></span>
-          <span class="series-sub">Robot Use Agent</span>
-        </div>
-        <span class="ep-tag">{e(ep_label)}</span>
-      </div>
-      <div class="title-block">
-        <h1 class="talk-head">{e(head[:-1]) + '<span class="colon">:</span>' if head.endswith(":") else e(head)}</h1>
-        {sub_html}
-      </div>
-      <div class="meta-row">
-        {qr_block}
-        <div class="meta-text">
-          <div class="meta-date">{date_str}</div>
-          <div class="meta-urls">rua-seminar.github.io<span class="sep">&middot;</span>youtube.com/@RUASeminar</div>
-        </div>
+  <div class="left">
+    <div class="series-row">
+      {logo_html}
+      <div class="series-heading">RUA Seminar{ep_html}</div>
+    </div>
+    <div class="title-block">
+      <h1 class="talk-head">{e(head)}</h1>
+      {sub_html}
+    </div>
+    <div class="meta-row">
+      {qr_block}
+      <div class="meta-text">
+        <div class="meta-kicker">{qr_caption}</div>
+        <div class="meta-date">{date_str}</div>
+        <div class="meta-urls">rua-seminar.github.io &middot; {CHANNEL_TEXT}</div>
       </div>
     </div>
-    <div class="right">
-      <div class="portrait-mat">
-        <div class="portrait-frame">{portrait_html}</div>
-      </div>
-      <div class="speaker-name">{e(sp["name"])}</div>
-      <div class="speaker-aff">{e(sp["affiliation"])}</div>
-    </div>
+  </div>
+  <div class="right">
+    <div class="portrait-frame">{portrait_html}</div>
+    <div class="speaker-name">{e(sp["name"])}</div>
+    <div class="speaker-aff">{e(sp["affiliation"])}</div>
   </div>
 </div>
 </body>
@@ -651,7 +521,7 @@ def render_html_to_png(html_text, out_path):
             cdp("Page.enable")
             cdp("Emulation.setDeviceMetricsOverride", {"width": 1280, "height": 720, "deviceScaleFactor": 1, "mobile": False})
             cdp("Page.navigate", {"url": file_url})
-            time.sleep(0.6)
+            time.sleep(0.55)
             cdp("Runtime.evaluate", {"expression": "document.fonts.ready.then(() => true)", "awaitPromise": True})
             time.sleep(0.15)
             shot = cdp("Page.captureScreenshot", {"format": "png", "clip": {"x": 0, "y": 0, "width": 1280, "height": 720, "scale": 1}})
@@ -669,8 +539,6 @@ def resolve_theme(args):
         val = getattr(args, key, None)
         if val:
             cfg[key] = val
-            if key == "bg":
-                cfg["bg_css"] = val
     return cfg
 
 
@@ -678,7 +546,7 @@ def main():
     p = argparse.ArgumentParser(description="Generate 1280x720 talk thumbnails from data/seminar.json")
     p.add_argument("slug", nargs="?", help="Speaker slug in data/seminar.json")
     p.add_argument("--all-recorded", action="store_true", help="Generate thumbnails for all speakers with video_url")
-    p.add_argument("--ep", type=int, default=None, help="Episode number (e.g. 1 -> EP. 01)")
+    p.add_argument("--ep", type=int, default=None, help="Episode number (e.g. 1 -> 01)")
     p.add_argument("--theme", choices=sorted(THEMES.keys()), default="rua", help="Color theme preset")
     p.add_argument("--bg", help="Override background hex color")
     p.add_argument("--ink", help="Override primary text hex color")
@@ -689,7 +557,7 @@ def main():
     p.add_argument("--subtitle", help="Override subtitle")
     p.add_argument("--date", help="Override date string")
     p.add_argument("--time", help="Optional time string appended after date")
-    p.add_argument("--qr-url", default="https://rua-seminar.github.io/", help="URL encoded in QR code")
+    p.add_argument("--qr-url", default=None, help="Override QR URL (defaults to speaker video_url)")
     p.add_argument("--out", help="Output PNG path (single-speaker mode)")
     args = p.parse_args()
 
@@ -701,6 +569,8 @@ def main():
         recorded.sort(key=lambda s: (s.get("date") or "9999-99-99", s["slug"]))
         for idx, sp in enumerate(recorded, start=1):
             out = os.path.join(OUT_DIR, f"ep{idx:02d}-{sp['slug']}.png")
+            qr_target = resolve_qr_url(sp, args.qr_url)
+            print(f"ep{idx:02d} {sp['slug']} -> QR={qr_target}")
             html_text = build_html(sp, idx, theme_cfg, qr_url=args.qr_url)
             render_html_to_png(html_text, out)
         return
@@ -720,6 +590,8 @@ def main():
     else:
         out = os.path.join(OUT_DIR, f"{sp['slug']}.png")
 
+    qr_target = resolve_qr_url(sp, args.qr_url)
+    print(f"{sp['slug']} -> QR={qr_target}")
     html_text = build_html(
         sp,
         ep,

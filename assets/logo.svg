@@ -1,74 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RUA — Robot Use Agent Seminar">
-  <defs>
-    <linearGradient id="obs-tl" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#27292F"/>
-      <stop offset="55%" stop-color="#141518"/>
-      <stop offset="100%" stop-color="#0B0C0E"/>
-    </linearGradient>
-    <linearGradient id="obs-br" x1="100%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#24262C"/>
-      <stop offset="55%" stop-color="#121316"/>
-      <stop offset="100%" stop-color="#0A0B0D"/>
-    </linearGradient>
-    <linearGradient id="ti-light" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#C8D0DC"/>
-      <stop offset="100%" stop-color="#9CA7B8"/>
-    </linearGradient>
-    <linearGradient id="ti-mid" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#95A1B2"/>
-      <stop offset="100%" stop-color="#6F7C8F"/>
-    </linearGradient>
-    <linearGradient id="crim-lit" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#D4102D"/>
-      <stop offset="100%" stop-color="#B8011C"/>
-    </linearGradient>
-    <linearGradient id="crim-dark" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#9E0119"/>
-      <stop offset="100%" stop-color="#6E0111"/>
-    </linearGradient>
-    <linearGradient id="sh-top" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B0C0E" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="sh-bot" x1="100%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#0B0C0E" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Pure-code 2.5D folded ribbon mark centered cleanly in upper canvas -->
-  <g transform="translate(54.4, 24) scale(2.05)">
-    <polygon points="34,19 46,7 42,19" fill="url(#ti-light)"/>
-    <polygon points="46,7 52,13 52,23 42,33 42,19" fill="url(#ti-mid)"/>
-    <polygon points="46,7 52,13 42,19" fill="url(#ti-light)" opacity="0.55"/>
-    <polygon points="34,19 46,7 44,13 38,19" fill="url(#sh-top)"/>
-
-    <polygon points="12,41 22,31 22,45 12,51" fill="url(#ti-light)"/>
-    <polygon points="12,51 22,45 18,57" fill="url(#ti-mid)"/>
-    <polygon points="12,41 22,31 22,37 12,47" fill="url(#sh-bot)"/>
-
-    <polygon points="18,57 22,45 25,45" fill="url(#crim-dark)"/>
-    <polygon points="18,57 25,45 30,45" fill="url(#crim-lit)"/>
-
-    <polygon points="12,27 32,7 46,7 12,41" fill="url(#obs-tl)"/>
-    <polyline points="12,27 32,7 46,7" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.6"/>
-
-    <polygon points="52,37 32,57 18,57 52,23" fill="url(#obs-br)"/>
-    <polyline points="52,37 32,57 18,57" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RUA — Robot Use Agent">
+  <!-- 4-layer gripper + feedback-loop emblem centered at x=120 -->
+  <g transform="translate(62, 26) scale(1.8125)">
+    <!-- Layer 1: subtle architectural ground plate -->
+    <circle cx="32" cy="32" r="24.5" fill="#F4F5F7"/>
+    <!-- Layer 2: midground closed-loop agentic feedback arrow -->
+    <path d="M 40.5 9.1 A 24.5 24.5 0 1 1 23.5 9.1"
+          fill="none"
+          stroke="#52525B"
+          stroke-width="2.8"
+          stroke-linecap="round"/>
+    <polygon points="36.6,7.6 43.2,6.5 40.8,12.9" fill="#52525B"/>
+    <!-- Layer 3a: subtle crimson core halo (behind gripper so jaws stay crisp) -->
+    <circle cx="32" cy="37" r="7.5" fill="#C6011F" opacity="0.14"/>
+    <!-- Layer 3b: foreground robotic parallel-jaw gripper -->
+    <line x1="32" y1="6" x2="32" y2="21"
+          stroke="#111111"
+          stroke-width="4"
+          stroke-linecap="round"/>
+    <rect x="17.5" y="19" width="29" height="5.2" rx="2.5" fill="#111111"/>
+    <rect x="21.5" y="20.9" width="21" height="1.4" rx="0.7" fill="#94A3B8" opacity="0.55"/>
+    <path d="M 20.5 23 V 34.5 L 25.2 40.5 V 43.2"
+          fill="none"
+          stroke="#111111"
+          stroke-width="4.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+    <path d="M 43.5 23 V 34.5 L 38.8 40.5 V 43.2"
+          fill="none"
+          stroke="#111111"
+          stroke-width="4.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+    <!-- Layer 4: focal agent core -->
+    <circle cx="32" cy="37" r="4.9" fill="#C6011F"/>
   </g>
-
-  <!-- Wordmark lockup -->
-  <text x="120" y="185"
+  <!-- Crisp wordmark -->
+  <text x="120" y="182"
         text-anchor="middle"
         font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
-        font-size="44"
+        font-size="46"
         font-weight="700"
         letter-spacing="1.8"
         fill="#111111">RUA</text>
-  <text x="120" y="207"
+  <text x="120" y="206"
         text-anchor="middle"
         font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
-        font-size="11.5"
+        font-size="12"
         font-weight="600"
         letter-spacing="2.4"
         fill="#52525B">ROBOT USE AGENT</text>

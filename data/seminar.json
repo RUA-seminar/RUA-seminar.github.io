@@ -43,7 +43,7 @@
     "overview": "With the advancement of coding agents (such as Astra, Fable and Gemini 4), robotics is witnessing a rapid methodological paradigm change. Agentic robotics builds on general-purpose AI agents: models that reason about a task, write and run code, call tools and learned skills through a harness, check the outcome and improve from their own experience. The new area spans code as policy, reinforcement learning, System 1 and System 2 design, distillation and efficient real-time inference (with more to come). We bring practitioners from agentic robotics together to publicly share and discuss the latest advancements in these directions. All the videos will be made public.",
     "contact_email": "jun@j-lab.ai",
     "join_url": "",
-    "youtube_url": "https://www.youtube.com/@RUASeminar"
+    "youtube_url": "https://www.youtube.com/@RUASeminarSeries"
   },
   "organizers": [
     {
@@ -79,8 +79,8 @@
     {
       "slug": "zhuoyuan-wu",
       "name": "Zhuoyuan Wu",
-      "affiliation": "Peking University",
-      "homepage": "https://github.com/wuzy2115"
+      "affiliation": "University of Michigan",
+      "homepage": ""
     }
   ],
   "speakers": [

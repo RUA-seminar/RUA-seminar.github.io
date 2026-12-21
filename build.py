@@ -179,17 +179,16 @@ def build_hero(sem):
 
     return """<section id="hero">
   <div class="container">
-    <p class="hero-kicker">Public Talk Series</p>
-    <h1>%(title)s</h1>
-    <p class="hero-sub">%(tagline)s</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#schedule">View Schedule</a>
-      <a class="btn btn-secondary" href="mailto:%(mail)s">Suggest a Speaker</a>%(join)s
+    <div class="hero-head">
+      <h1>%(title)s</h1>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#schedule">View Schedule</a>
+        <a class="btn btn-secondary" href="mailto:%(mail)s">Suggest a Speaker</a>%(join)s
+      </div>
     </div>%(teaser)s
   </div>
 </section>""" % {
         "title": e(sem["name"]),
-        "tagline": e(sem["tagline"]),
         "mail": mail,
         "join": join_btn,
         "teaser": teaser_html,
@@ -431,15 +430,18 @@ def build_organizers(organizers):
             media = '<div class="organizer-fallback" aria-hidden="true">%s</div>' % e(initials(o["name"]))
 
         if o.get("homepage"):
-            name_html = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(o["homepage"]), e(o["name"]))
+            url = e(o["homepage"])
+            photo_html = '<a class="organizer-photo" href="%s" target="_blank" rel="noopener" aria-label="%s homepage">%s</a>' % (url, e(o["name"]), media)
+            name_html = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (url, e(o["name"]))
         else:
+            photo_html = '<div class="organizer-photo">%s</div>' % media
             name_html = e(o["name"])
 
         cards.append("""<article class="organizer-card">
-        <div class="organizer-photo">%(media)s</div>
+        %(photo)s
         <div class="organizer-name">%(name)s</div>
         <div class="organizer-aff">%(aff)s</div>
-      </article>""" % {"media": media, "name": name_html, "aff": e(o["affiliation"])})
+      </article>""" % {"photo": photo_html, "name": name_html, "aff": e(o["affiliation"])})
 
     return """<section id="organizers" class="section">
   <div class="container">
