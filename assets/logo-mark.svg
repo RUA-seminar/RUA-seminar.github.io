@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="RUA Seminar Mark">
+  <defs>
+    <!-- Foreground matte obsidian links with restrained directional sheen -->
+    <linearGradient id="obs-tl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27292F"/>
+      <stop offset="55%" stop-color="#141518"/>
+      <stop offset="100%" stop-color="#0B0C0E"/>
+    </linearGradient>
+    <linearGradient id="obs-br" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#24262C"/>
+      <stop offset="55%" stop-color="#121316"/>
+      <stop offset="100%" stop-color="#0A0B0D"/>
+    </linearGradient>
+    <!-- Midground folded titanium return planes -->
+    <linearGradient id="ti-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8D0DC"/>
+      <stop offset="100%" stop-color="#9CA7B8"/>
+    </linearGradient>
+    <linearGradient id="ti-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#95A1B2"/>
+      <stop offset="100%" stop-color="#6F7C8F"/>
+    </linearGradient>
+    <!-- Recessed Swiss-crimson inner focal fold -->
+    <linearGradient id="crim-lit" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D4102D"/>
+      <stop offset="100%" stop-color="#B8011C"/>
+    </linearGradient>
+    <linearGradient id="crim-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E0119"/>
+      <stop offset="100%" stop-color="#6E0111"/>
+    </linearGradient>
+    <!-- Subtle contact shadows where foreground ribbons overlap midground folds -->
+    <linearGradient id="sh-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0C0E" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sh-bot" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#0B0C0E" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Layer 1 (Back/Midground): Upper-right titanium folded return -->
+  <polygon points="34,19 46,7 42,19" fill="url(#ti-light)"/>
+  <polygon points="46,7 52,13 52,23 42,33 42,19" fill="url(#ti-mid)"/>
+  <!-- Bevel facet catch-light along outer upper-right chamfer -->
+  <polygon points="46,7 52,13 42,19" fill="url(#ti-light)" opacity="0.55"/>
+  <!-- Contact shadow under top-left foreground band -->
+  <polygon points="34,19 46,7 44,13 38,19" fill="url(#sh-top)"/>
+
+  <!-- Layer 1 (Back/Midground): Lower-left titanium vertical return -->
+  <polygon points="12,41 22,31 22,45 12,51" fill="url(#ti-light)"/>
+  <polygon points="12,51 22,45 18,57" fill="url(#ti-mid)"/>
+  <!-- Contact shadow under bottom-right foreground band edge -->
+  <polygon points="12,41 22,31 22,37 12,47" fill="url(#sh-bot)"/>
+
+  <!-- Layer 2 (Focal inner fold): Dual-tone Swiss-crimson corner crease -->
+  <polygon points="18,57 22,45 25,45" fill="url(#crim-dark)"/>
+  <polygon points="18,57 25,45 30,45" fill="url(#crim-lit)"/>
+
+  <!-- Layer 3 (Foreground): Top-left obsidian diagonal band (exact 45 deg) -->
+  <polygon points="12,27 32,7 46,7 12,41" fill="url(#obs-tl)"/>
+  <!-- Subtle architectural top-edge highlight -->
+  <polyline points="12,27 32,7 46,7" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.6"/>
+
+  <!-- Layer 3 (Foreground): Bottom-right obsidian diagonal band (exact 45 deg, 180 deg symmetry) -->
+  <polygon points="52,37 32,57 18,57 52,23" fill="url(#obs-br)"/>
+  <!-- Subtle bottom-edge bevel line -->
+  <polyline points="52,37 32,57 18,57" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.6"/>
+</svg>

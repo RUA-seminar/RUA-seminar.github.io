@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RUA — Robot Use Agent Seminar">
+  <defs>
+    <linearGradient id="obs-tl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27292F"/>
+      <stop offset="55%" stop-color="#141518"/>
+      <stop offset="100%" stop-color="#0B0C0E"/>
+    </linearGradient>
+    <linearGradient id="obs-br" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#24262C"/>
+      <stop offset="55%" stop-color="#121316"/>
+      <stop offset="100%" stop-color="#0A0B0D"/>
+    </linearGradient>
+    <linearGradient id="ti-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8D0DC"/>
+      <stop offset="100%" stop-color="#9CA7B8"/>
+    </linearGradient>
+    <linearGradient id="ti-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#95A1B2"/>
+      <stop offset="100%" stop-color="#6F7C8F"/>
+    </linearGradient>
+    <linearGradient id="crim-lit" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D4102D"/>
+      <stop offset="100%" stop-color="#B8011C"/>
+    </linearGradient>
+    <linearGradient id="crim-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E0119"/>
+      <stop offset="100%" stop-color="#6E0111"/>
+    </linearGradient>
+    <linearGradient id="sh-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0C0E" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sh-bot" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#0B0C0E" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Pure-code 2.5D folded ribbon mark centered cleanly in upper canvas -->
+  <g transform="translate(54.4, 24) scale(2.05)">
+    <polygon points="34,19 46,7 42,19" fill="url(#ti-light)"/>
+    <polygon points="46,7 52,13 52,23 42,33 42,19" fill="url(#ti-mid)"/>
+    <polygon points="46,7 52,13 42,19" fill="url(#ti-light)" opacity="0.55"/>
+    <polygon points="34,19 46,7 44,13 38,19" fill="url(#sh-top)"/>
+
+    <polygon points="12,41 22,31 22,45 12,51" fill="url(#ti-light)"/>
+    <polygon points="12,51 22,45 18,57" fill="url(#ti-mid)"/>
+    <polygon points="12,41 22,31 22,37 12,47" fill="url(#sh-bot)"/>
+
+    <polygon points="18,57 22,45 25,45" fill="url(#crim-dark)"/>
+    <polygon points="18,57 25,45 30,45" fill="url(#crim-lit)"/>
+
+    <polygon points="12,27 32,7 46,7 12,41" fill="url(#obs-tl)"/>
+    <polyline points="12,27 32,7 46,7" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.6"/>
+
+    <polygon points="52,37 32,57 18,57 52,23" fill="url(#obs-br)"/>
+    <polyline points="52,37 32,57 18,57" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.6"/>
+  </g>
+
+  <!-- Wordmark lockup -->
+  <text x="120" y="185"
+        text-anchor="middle"
+        font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
+        font-size="44"
+        font-weight="700"
+        letter-spacing="1.8"
+        fill="#111111">RUA</text>
+  <text x="120" y="207"
+        text-anchor="middle"
+        font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
+        font-size="11.5"
+        font-weight="600"
+        letter-spacing="2.4"
+        fill="#52525B">ROBOT USE AGENT</text>
+</svg>

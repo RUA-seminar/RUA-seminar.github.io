@@ -145,7 +145,7 @@ def build_header(sem):
     )
     return """<header id="header">
   <div class="header-inner">
-    <a class="brand" href="#hero">%s</a>
+    <a class="brand" href="#hero"><img class="brand-logo" src="assets/logo-mark.svg" alt="" width="30" height="30"><span>RUA Seminar</span></a>
     <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
       %s
     </button>
@@ -155,7 +155,7 @@ def build_header(sem):
       </ul>
     </nav>
   </div>
-</header>""" % (e(sem["name"]), MENU_ICON, links)
+</header>""" % (MENU_ICON, links)
 
 
 def build_hero(sem):
@@ -179,7 +179,7 @@ def build_hero(sem):
 
     return """<section id="hero">
   <div class="container">
-    <p class="hero-kicker">Robot Use Agent Seminar</p>
+    <p class="hero-kicker">Public Talk Series</p>
     <h1>%(title)s</h1>
     <p class="hero-sub">%(tagline)s</p>
     <div class="hero-actions">
@@ -239,74 +239,59 @@ def build_overview(sem):
     }
 
 
-def build_schedule(sem, speakers):
-    base_credit_map = {}
-    if sem.get("teaser") and sem["teaser"].get("credits"):
-        base_credit_map = {label: url for label, url in sem["teaser"]["credits"]}
+def render_schedule_row(sp, row_cls="schedule-row"):
+    if sp.get("date"):
+        date_text = e(nice_date(sp["date"]))
+        if sp.get("time"):
+            date_text = "%s<br>%s" % (date_text, e(sp["time"]))
+        date_cls = "cell-date"
+        if not sp.get("video_url"):
+            date_text = '%s<span class="date-tag">Upcoming</span>' % date_text
+    else:
+        date_text = "Date TBA"
+        date_cls = "cell-date tba"
 
-    order = [
-        sp
-        for _, sp in sorted(
-            enumerate(speakers),
-            key=lambda item: (
-                STATUS_RANK.get(item[1].get("status", "tentative"), 9),
-                0 if item[1].get("date") else 1,
-                item[1].get("date") or "9999-99-99",
-                item[0],
-            ),
-        )
-    ]
+    src = photo(sp["slug"])
+    if src:
+        avatar = '<div class="speaker-avatar"><img src="%s" alt="Portrait of %s"></div>' % (e(src), e(sp["name"]))
+    else:
+        avatar = '<div class="speaker-avatar" aria-hidden="true">%s</div>' % e(initials(sp["name"]))
 
-    rows = []
-    for sp in order:
-        if sp.get("date"):
-            date_text = e(nice_date(sp["date"]))
-            if sp.get("time"):
-                date_text = "%s<br>%s" % (date_text, e(sp["time"]))
-            date_cls = "cell-date"
-        else:
-            date_text = "Date TBA"
-            date_cls = "cell-date tba"
+    if sp.get("homepage"):
+        name_html = '<a class="speaker-name" href="%s" target="_blank" rel="noopener">%s</a>' % (e(sp["homepage"]), e(sp["name"]))
+    else:
+        name_html = '<span class="speaker-name">%s</span>' % e(sp["name"])
 
-        src = photo(sp["slug"])
-        if src:
-            avatar = '<div class="speaker-avatar"><img src="%s" alt="Portrait of %s"></div>' % (e(src), e(sp["name"]))
-        else:
-            avatar = '<div class="speaker-avatar" aria-hidden="true">%s</div>' % e(initials(sp["name"]))
+    aff_parts = [x for x in (sp.get("role"), sp.get("affiliation")) if x]
+    aff_html = '<span class="speaker-aff">%s</span>' % e(", ".join(aff_parts)) if aff_parts else ""
 
-        if sp.get("homepage"):
-            name_html = '<a class="speaker-name" href="%s" target="_blank" rel="noopener">%s</a>' % (e(sp["homepage"]), e(sp["name"]))
-        else:
-            name_html = '<span class="speaker-name">%s</span>' % e(sp["name"])
+    if sp.get("talk_title"):
+        title_html = '<div class="topic-title">%s</div>' % e(sp["talk_title"])
+    elif sp.get("known_for"):
+        title_html = '<div class="topic-title tba-work">%s</div>\n          <div class="topic-sub">Title to be announced</div>' % e(sp["known_for"])
+    else:
+        title_html = '<div class="topic-title tba">Title to be announced</div>'
 
-        aff_parts = [x for x in (sp.get("role"), sp.get("affiliation")) if x]
-        aff_html = '<span class="speaker-aff">%s</span>' % e(", ".join(aff_parts)) if aff_parts else ""
+    resources = []
+    if sp.get("paper_url"):
+        resources.append('<a href="%s" target="_blank" rel="noopener">Paper</a>' % e(sp["paper_url"]))
+    work_links = sp.get("work_links") or {}
+    if len(work_links) == 1:
+        (_, wurl), = work_links.items()
+        resources.append('<a href="%s" target="_blank" rel="noopener">Project</a>' % e(wurl))
+    elif len(work_links) > 1:
+        for wlabel, wurl in work_links.items():
+            resources.append('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(wurl), e(wlabel)))
+    if sp.get("video_url"):
+        resources.append('<a href="%s" target="_blank" rel="noopener">YouTube</a>' % e(sp["video_url"]))
+    if sp.get("slides_url"):
+        resources.append('<a href="%s" target="_blank" rel="noopener">Slides</a>' % e(sp["slides_url"]))
+    if resources:
+        res_html = "\n          ".join(resources)
+    else:
+        res_html = '<span class="res-empty">&mdash;</span>'
 
-        if sp.get("talk_title"):
-            title_html = '<div class="topic-title">%s</div>' % e(sp["talk_title"])
-        elif sp.get("video_url") and sp.get("known_for"):
-            title_html = '<div class="topic-title">%s</div>' % e(sp["known_for"])
-        else:
-            title_html = '<div class="topic-title tba">Title to be announced</div>'
-
-        credit_map = dict(base_credit_map)
-        if sp.get("work_links"):
-            credit_map.update(sp["work_links"])
-        related_html = render_related_work(sp.get("known_for", ""), credit_map)
-
-        scls = sp.get("status", "tentative")
-        status_html = '<span class="status-tag %s">%s</span>' % (e(scls), e(status_label(sp)))
-
-        extra_links = []
-        for key, label in (("video_url", "YouTube"), ("slides_url", "Slides"), ("paper_url", "Paper")):
-            if sp.get(key):
-                extra_links.append(
-                    '<a class="resource-link" href="%s" target="_blank" rel="noopener">%s</a>'
-                    % (e(sp[key]), label)
-                )
-        links_html = '\n          <div class="row-links">%s</div>' % "".join(extra_links) if extra_links else ""
-
-        rows.append("""<div class="schedule-row">
+    return """<div class="%(row_cls)s">
         <div class="%(date_cls)s">%(date_text)s</div>
         <div class="cell-speaker">
           %(avatar)s
@@ -317,22 +302,74 @@ def build_schedule(sem, speakers):
         </div>
         <div class="cell-topic">
           %(title)s
-          %(related)s
         </div>
-        <div class="cell-status">
-          %(status)s%(links)s
+        <div class="cell-resources">
+          %(resources)s
         </div>
       </div>""" % {
-            "date_cls": date_cls,
-            "date_text": date_text,
-            "avatar": avatar,
-            "name": name_html,
-            "aff": aff_html,
-            "title": title_html,
-            "related": related_html,
-            "status": status_html,
-            "links": links_html,
-        })
+        "row_cls": row_cls,
+        "date_cls": date_cls,
+        "date_text": date_text,
+        "avatar": avatar,
+        "name": name_html,
+        "aff": aff_html,
+        "title": title_html,
+        "resources": res_html,
+    }
+
+
+def build_schedule(sem, speakers):
+    indexed = list(enumerate(speakers))
+    dated = [
+        sp for _, sp in sorted(
+            (item for item in indexed if item[1].get("date")),
+            key=lambda item: (item[1]["date"], item[0]),
+            reverse=True,
+        )
+    ]
+    tba = [
+        sp for _, sp in sorted(
+            (item for item in indexed if not item[1].get("date")),
+            key=lambda item: (STATUS_RANK.get(item[1].get("status", "tentative"), 9), item[0]),
+        )
+    ]
+
+    dated_rows = []
+    for sp in dated:
+        cls = "schedule-row is-past" if sp.get("video_url") else "schedule-row is-upcoming"
+        dated_rows.append(render_schedule_row(sp, row_cls=cls))
+
+    drawer_html = ""
+    if tba:
+        mini_avatars = []
+        for sp in tba:
+            src = photo(sp["slug"])
+            if src:
+                mini_avatars.append('<img class="mini-avatar" src="%s" alt="">' % e(src))
+            else:
+                mini_avatars.append('<span class="mini-avatar mini-initials" aria-hidden="true">%s</span>' % e(initials(sp["name"])))
+        tba_rows = [render_schedule_row(sp, row_cls="schedule-row is-tba") for sp in tba]
+        drawer_html = """
+    <details class="upcoming-drawer">
+      <summary class="upcoming-summary">
+        <span class="upcoming-summary-left">
+          <span class="upcoming-label">Upcoming Speakers</span>
+          <span class="upcoming-count">%(count)d speakers &middot; Date TBA</span>
+          <span class="avatar-stack" aria-hidden="true">%(avatars)s</span>
+        </span>
+        <span class="upcoming-toggle">
+          <span class="toggle-open">Show all &#9662;</span>
+          <span class="toggle-close">Hide &#9652;</span>
+        </span>
+      </summary>
+      <div class="upcoming-body">
+        %(rows)s
+      </div>
+    </details>""" % {
+            "count": len(tba),
+            "avatars": "".join(mini_avatars),
+            "rows": "\n        ".join(tba_rows),
+        }
 
     join_link = ""
     if sem.get("join_url"):
@@ -346,14 +383,14 @@ def build_schedule(sem, speakers):
     <div class="schedule-table">
       <div class="schedule-header">
         <div>Date</div>
-        <div>Speaker</div>
-        <div>Topic &amp; Related Work</div>
-        <div>Status &amp; Resources</div>
+        <div>Presenter</div>
+        <div>Topic</div>
+        <div>Resources</div>
       </div>
       %(rows)s
-    </div>
+    </div>%(drawer)s
   </div>
-</section>""" % {"join": join_link, "rows": "\n      ".join(rows)}
+</section>""" % {"join": join_link, "rows": "\n      ".join(dated_rows), "drawer": drawer_html}
 
 
 def build_present(sem):
@@ -442,7 +479,7 @@ def render_page(d):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s">
-<link rel="icon" type="image/svg+xml" href="%(favicon)s">
+<link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>

@@ -1,6 +1,6 @@
 {
   "seminar": {
-    "name": "Agentic Robotics Seminar",
+    "name": "Robot Use Agent Seminar",
     "tagline": "A public talk series on agentic robotics.",
     "teaser": {
       "image": "assets/teaser.jpg",
@@ -75,19 +75,26 @@
       "name": "Quanquan Peng",
       "affiliation": "UC San Diego",
       "homepage": "https://pengqq.com/"
+    },
+    {
+      "slug": "zhuoyuan-wu",
+      "name": "Zhuoyuan Wu",
+      "affiliation": "Peking University",
+      "homepage": "https://github.com/wuzy2115"
     }
   ],
   "speakers": [
     {
       "slug": "runhan-huang",
       "name": "Runhan Huang",
-      "role": "Ph.D. student, Computer Science",
+      "role": "Ph.D. student",
       "affiliation": "Harvard University",
       "homepage": "https://hrh6666.github.io/",
       "status": "confirmed",
       "date": "2026-12-16",
       "talk_title": "RAX: Scaling Online Exploration for Robot Agents",
       "known_for": "RAX",
+      "paper_url": "https://arxiv.org/abs/2610.22496",
       "video_url": "https://youtu.be/5hm6cdBh_IY",
       "work_links": {
         "RAX": "https://robot-agent-exploration.com/"
@@ -96,7 +103,7 @@
     {
       "slug": "hanxiao-jiang",
       "name": "Hanxiao Jiang",
-      "role": "Ph.D. student, Computer Science",
+      "role": "Ph.D. student",
       "affiliation": "Columbia University",
       "homepage": "https://jianghanxiao.github.io/",
       "status": "confirmed",
@@ -127,8 +134,8 @@
     {
       "slug": "runyu-lu",
       "name": "Runyu Lu",
-      "role": "Ph.D. student, Computer Science and Engineering",
-      "affiliation": "University of Michigan and NVIDIA GEAR Lab",
+      "role": "Ph.D. student",
+      "affiliation": "University of Michigan & NVIDIA",
       "homepage": "https://runyulu.com/",
       "status": "confirmed",
       "date": "",
@@ -159,9 +166,10 @@
       "affiliation": "HKU",
       "homepage": "https://renjunli99.github.io/",
       "status": "confirmed",
-      "date": "",
-      "talk_title": "",
+      "date": "2026-12-22",
+      "talk_title": "ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video",
       "known_for": "ATLAS",
+      "paper_url": "https://arxiv.org/abs/2611.39194",
       "work_links": {
         "ATLAS": "https://atlas-humanoid.github.io/"
       }
@@ -169,8 +177,8 @@
     {
       "slug": "siyi-stella-chen",
       "name": "Siyi (Stella) Chen",
-      "role": "Ph.D. student, ECE",
-      "affiliation": "University of Michigan and NVIDIA",
+      "role": "Ph.D. student",
+      "affiliation": "University of Michigan & NVIDIA",
       "homepage": "https://chicychen.github.io/",
       "status": "confirmed",
       "date": "",
@@ -240,7 +248,7 @@
     {
       "slug": "wenli-xiao",
       "name": "Wenli Xiao",
-      "role": "Ph.D. student, Robotics",
+      "role": "Ph.D. student",
       "affiliation": "Carnegie Mellon University",
       "homepage": "https://wenlixiao.com/",
       "status": "invited",

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Generate YouTube-ready 1280x720 talk thumbnails for Agentic Robotics Seminar.
+"""Generate YouTube-ready 1280x720 talk thumbnails for Robot Use Agent Seminar.
 
 Uses speaker metadata and portraits from data/seminar.json + assets/people/,
-bundled local fonts from assets/fonts/, and a scannable SVG QR code (via segno
-when installed). Renders cleanly via headless Google Chrome CDP.
+the pure-code 2.5D logo mark from assets/logo-mark.svg, bundled local fonts
+from assets/fonts/, and a scannable SVG QR code (via segno when installed).
+Renders cleanly via headless Google Chrome CDP.
 
 Examples:
     python3 scripts/make_thumbnail.py --all-recorded
-    python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme swiss
+    python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme rua
     python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme dark --accent "#E53935" \
         --out /tmp/preview.png
 """
@@ -29,51 +30,98 @@ from urllib.parse import urlparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "seminar.json")
 OUT_DIR = os.path.join(ROOT, "assets", "thumbnails")
+LOGO_MARK = os.path.join(ROOT, "assets", "logo-mark.svg")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PHOTO_TYPES = ("jpg", "jpeg", "png", "webp")
 
 THEMES = {
+    "rua": {
+        "bg": "#F7F9FC",
+        "bg_css": "linear-gradient(135deg, #FFFFFF 0%, #F7F9FC 55%, #ECEFF5 100%)",
+        "ink": "#111111",
+        "sub_ink": "#1E293B",
+        "muted": "#475569",
+        "accent": "#C6011F",
+        "bar_rest": "#111111",
+        "border": "#D6DCE6",
+        "grid": "rgba(15, 23, 42, 0.032)",
+        "card_bg": "#FFFFFF",
+        "mat_shadow": "0 14px 32px rgba(15, 23, 42, 0.09)",
+        "ribbon_a": "#E3E8F0",
+        "ribbon_b": "#CFD7E4",
+        "ribbon_op": "0.52",
+        "qr_fg": "#111111",
+        "qr_bg": "#FFFFFF",
+    },
     "swiss": {
         "bg": "#FAFAFA",
+        "bg_css": "#FAFAFA",
         "ink": "#111111",
+        "sub_ink": "#27272A",
         "muted": "#52525B",
         "accent": "#C6011F",
+        "bar_rest": "#C6011F",
         "border": "#E4E4E7",
         "grid": "rgba(17, 17, 17, 0.036)",
         "card_bg": "#FFFFFF",
+        "mat_shadow": "0 8px 20px rgba(17, 17, 17, 0.06)",
+        "ribbon_a": "#ECEEF2",
+        "ribbon_b": "#DFE3EA",
+        "ribbon_op": "0.35",
         "qr_fg": "#111111",
         "qr_bg": "#FFFFFF",
     },
     "paper": {
         "bg": "#FFFFFF",
+        "bg_css": "#FFFFFF",
         "ink": "#111111",
+        "sub_ink": "#27272A",
         "muted": "#52525B",
         "accent": "#111111",
+        "bar_rest": "#111111",
         "border": "#E4E4E7",
         "grid": "rgba(17, 17, 17, 0.03)",
         "card_bg": "#F7F7F8",
+        "mat_shadow": "none",
+        "ribbon_a": "#F1F3F5",
+        "ribbon_b": "#E4E7EC",
+        "ribbon_op": "0.35",
         "qr_fg": "#111111",
         "qr_bg": "#FFFFFF",
     },
     "dark": {
         "bg": "#0C0D10",
+        "bg_css": "linear-gradient(135deg, #13151B 0%, #0C0D10 60%, #090A0D 100%)",
         "ink": "#F8FAFC",
-        "muted": "#A1A1AA",
+        "sub_ink": "#CBD5E1",
+        "muted": "#94A3B8",
         "accent": "#E53935",
-        "border": "#27272A",
+        "bar_rest": "#27272A",
+        "border": "#272A34",
         "grid": "rgba(255, 255, 255, 0.035)",
-        "card_bg": "#14161B",
+        "card_bg": "#151821",
+        "mat_shadow": "0 16px 36px rgba(0, 0, 0, 0.45)",
+        "ribbon_a": "#1B1F2A",
+        "ribbon_b": "#13161E",
+        "ribbon_op": "0.85",
         "qr_fg": "#0C0D10",
         "qr_bg": "#FFFFFF",
     },
     "slate": {
         "bg": "#F8FAFC",
+        "bg_css": "linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 55%, #EFF4FA 100%)",
         "ink": "#0F172A",
+        "sub_ink": "#1E293B",
         "muted": "#475569",
         "accent": "#1D4ED8",
+        "bar_rest": "#0F172A",
         "border": "#CBD5E1",
         "grid": "rgba(15, 23, 42, 0.035)",
         "card_bg": "#FFFFFF",
+        "mat_shadow": "0 14px 32px rgba(15, 23, 42, 0.08)",
+        "ribbon_a": "#E2E8F0",
+        "ribbon_b": "#CBD5E1",
+        "ribbon_op": "0.45",
         "qr_fg": "#0F172A",
         "qr_bg": "#FFFFFF",
     },
@@ -97,7 +145,12 @@ def find_photo(slug):
 
 def image_data_uri(path):
     ext = os.path.splitext(path)[1].lower().lstrip(".")
-    mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+    if ext == "svg":
+        mime = "image/svg+xml"
+    elif ext in ("jpg", "jpeg"):
+        mime = "image/jpeg"
+    else:
+        mime = f"image/{ext}"
     with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode("ascii")
     return f"data:{mime};base64,{b64}"
@@ -159,7 +212,7 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
     # Adaptive font sizing for longer titles/subtitles
     head_len = len(head)
     if head_len <= 10:
-        head_size = "68px"
+        head_size = "70px"
     elif head_len <= 20:
         head_size = "56px"
     else:
@@ -169,7 +222,7 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
     if sub_len <= 44:
         sub_size = "37px"
     elif sub_len <= 64:
-        sub_size = "32px"
+        sub_size = "33px"
     else:
         sub_size = "29px"
 
@@ -180,6 +233,10 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
         portrait_html = f'<img src="{image_data_uri(photo_path)}" alt="{e(sp["name"])}">'
     else:
         portrait_html = f'<div class="portrait-fallback">{e(initials(sp["name"]))}</div>'
+
+    logo_html = ""
+    if os.path.exists(LOGO_MARK):
+        logo_html = f'<img class="series-logo" src="{image_data_uri(LOGO_MARK)}" alt="">'
 
     qr_svg = qr_svg_inline(qr_url, fg=theme_cfg["qr_fg"], bg=theme_cfg["qr_bg"])
     qr_block = f'<div class="qr-box">{qr_svg}</div>' if qr_svg else ""
@@ -226,24 +283,57 @@ html, body {{
   position: relative;
   width: 1280px;
   height: 720px;
-  padding: 50px 58px 46px 64px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 348px;
-  column-gap: 48px;
-  background-color: {theme_cfg["bg"]};
+  background: {theme_cfg["bg_css"]};
+  overflow: hidden;
+}}
+/* Subtle 40px architectural hairline grid */
+.bg-grid {{
+  position: absolute;
+  inset: 0;
   background-image:
     linear-gradient(to right, {theme_cfg["grid"]} 1px, transparent 1px),
     linear-gradient(to bottom, {theme_cfg["grid"]} 1px, transparent 1px);
   background-size: 40px 40px;
+  pointer-events: none;
 }}
-/* Crisp scalpel top edge bar */
+/* Pure-code subtle 45-deg layered titanium motif echoing RUA folded ribbon logo */
+.bg-motif {{
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 760px;
+  height: 880px;
+  pointer-events: none;
+  opacity: {theme_cfg["ribbon_op"]};
+}}
+/* Dual-tone architectural top bar: crimson lead + obsidian bar */
 .top-accent {{
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 6px;
+  background: {theme_cfg["bar_rest"]};
+  z-index: 3;
+}}
+.top-accent-lead {{
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 156px;
+  height: 6px;
   background: {theme_cfg["accent"]};
+  z-index: 4;
+}}
+.content {{
+  position: relative;
+  z-index: 2;
+  width: 1280px;
+  height: 720px;
+  padding: 46px 58px 44px 62px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  column-gap: 48px;
 }}
 .left {{
   display: flex;
@@ -254,36 +344,53 @@ html, body {{
 .series-row {{
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }}
-.series-bar {{
-  width: 28px;
-  height: 4px;
-  background: {theme_cfg["accent"]};
+.series-logo {{
+  width: 40px;
+  height: 40px;
+  display: block;
   flex: none;
 }}
-.series-name {{
+.series-wordmark {{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}}
+.series-title {{
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: {theme_cfg["ink"]};
+}}
+.series-sep {{
+  width: 1.5px;
+  height: 15px;
+  background: {theme_cfg["border"]};
+}}
+.series-sub {{
   font-family: "Poppins", "Instrument Sans", sans-serif;
-  font-size: 17px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: {theme_cfg["muted"]};
 }}
 .ep-tag {{
-  margin-left: 2px;
+  margin-left: 4px;
   padding: 4px 11px;
   border-radius: 3px;
   border: 1.5px solid {theme_cfg["accent"]};
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: {theme_cfg["accent"]};
   background: {theme_cfg["card_bg"]};
 }}
 .title-block {{
-  padding: 12px 0 18px;
+  padding: 14px 0 18px;
 }}
 .talk-head {{
   font-size: {head_size};
@@ -299,10 +406,9 @@ html, body {{
 .talk-subtitle {{
   font-size: {sub_size};
   font-weight: 500;
-  line-height: 1.24;
+  line-height: 1.25;
   letter-spacing: -0.015em;
-  color: {theme_cfg["ink"]};
-  opacity: 0.88;
+  color: {theme_cfg["sub_ink"]};
   max-width: 720px;
 }}
 .meta-row {{
@@ -317,9 +423,10 @@ html, body {{
   height: 76px;
   flex: none;
   padding: 4px;
-  border-radius: 4px;
+  border-radius: 5px;
   border: 1px solid {theme_cfg["border"]};
   background: {theme_cfg["qr_bg"]};
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -350,23 +457,31 @@ html, body {{
   margin: 0 8px;
   color: {theme_cfg["accent"]};
 }}
-/* Right speaker column kept cleanly clear of YouTube bottom-right timestamp */
+/* Elevated architectural portrait mat card, well clear of YouTube bottom-right badge */
 .right {{
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: 46px;
+  padding-top: 38px;
   padding-bottom: 72px;
 }}
-.portrait-frame {{
-  width: 332px;
-  height: 332px;
-  border-radius: 6px;
-  border: 1.5px solid {theme_cfg["border"]};
-  overflow: hidden;
+.portrait-mat {{
+  width: 348px;
+  height: 348px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid {theme_cfg["border"]};
   background: {theme_cfg["card_bg"]};
-  margin-bottom: 24px;
+  box-shadow: {theme_cfg["mat_shadow"]};
+  margin-bottom: 22px;
+}}
+.portrait-frame {{
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ECEFF5;
 }}
 .portrait-frame img {{
   width: 100%;
@@ -392,41 +507,56 @@ html, body {{
   text-align: center;
 }}
 .speaker-aff {{
-  margin-top: 8px;
+  margin-top: 7px;
   font-size: 19px;
   font-weight: 500;
   line-height: 1.3;
   color: {theme_cfg["muted"]};
   text-align: center;
-  max-width: 332px;
+  max-width: 348px;
 }}
 </style>
 </head>
 <body>
 <div class="canvas">
+  <div class="bg-grid"></div>
+  <svg class="bg-motif" viewBox="0 0 760 880" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <polygon points="180,880 760,300 760,490 370,880" fill="{theme_cfg["ribbon_a"]}"/>
+    <polygon points="370,880 760,490 760,640 520,880" fill="{theme_cfg["ribbon_b"]}"/>
+    <polygon points="320,0 760,440 760,260 500,0" fill="{theme_cfg["ribbon_a"]}" opacity="0.5"/>
+  </svg>
   <div class="top-accent"></div>
-  <div class="left">
-    <div class="series-row">
-      <span class="series-bar"></span>
-      <span class="series-name">Agentic Robotics Seminar</span>
-      <span class="ep-tag">{e(ep_label)}</span>
-    </div>
-    <div class="title-block">
-      <h1 class="talk-head">{e(head[:-1]) + '<span class="colon">:</span>' if head.endswith(":") else e(head)}</h1>
-      {sub_html}
-    </div>
-    <div class="meta-row">
-      {qr_block}
-      <div class="meta-text">
-        <div class="meta-date">{date_str}</div>
-        <div class="meta-urls">rua-seminar.github.io<span class="sep">&middot;</span>youtube.com/@RUASeminar</div>
+  <div class="top-accent-lead"></div>
+  <div class="content">
+    <div class="left">
+      <div class="series-row">
+        {logo_html}
+        <div class="series-wordmark">
+          <span class="series-title">RUA Seminar</span>
+          <span class="series-sep"></span>
+          <span class="series-sub">Robot Use Agent</span>
+        </div>
+        <span class="ep-tag">{e(ep_label)}</span>
+      </div>
+      <div class="title-block">
+        <h1 class="talk-head">{e(head[:-1]) + '<span class="colon">:</span>' if head.endswith(":") else e(head)}</h1>
+        {sub_html}
+      </div>
+      <div class="meta-row">
+        {qr_block}
+        <div class="meta-text">
+          <div class="meta-date">{date_str}</div>
+          <div class="meta-urls">rua-seminar.github.io<span class="sep">&middot;</span>youtube.com/@RUASeminar</div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="right">
-    <div class="portrait-frame">{portrait_html}</div>
-    <div class="speaker-name">{e(sp["name"])}</div>
-    <div class="speaker-aff">{e(sp["affiliation"])}</div>
+    <div class="right">
+      <div class="portrait-mat">
+        <div class="portrait-frame">{portrait_html}</div>
+      </div>
+      <div class="speaker-name">{e(sp["name"])}</div>
+      <div class="speaker-aff">{e(sp["affiliation"])}</div>
+    </div>
   </div>
 </div>
 </body>
@@ -539,6 +669,8 @@ def resolve_theme(args):
         val = getattr(args, key, None)
         if val:
             cfg[key] = val
+            if key == "bg":
+                cfg["bg_css"] = val
     return cfg
 
 
@@ -547,7 +679,7 @@ def main():
     p.add_argument("slug", nargs="?", help="Speaker slug in data/seminar.json")
     p.add_argument("--all-recorded", action="store_true", help="Generate thumbnails for all speakers with video_url")
     p.add_argument("--ep", type=int, default=None, help="Episode number (e.g. 1 -> EP. 01)")
-    p.add_argument("--theme", choices=sorted(THEMES.keys()), default="swiss", help="Color theme preset")
+    p.add_argument("--theme", choices=sorted(THEMES.keys()), default="rua", help="Color theme preset")
     p.add_argument("--bg", help="Override background hex color")
     p.add_argument("--ink", help="Override primary text hex color")
     p.add_argument("--muted", help="Override secondary text hex color")
