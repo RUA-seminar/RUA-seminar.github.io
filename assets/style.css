@@ -526,8 +526,8 @@ a.speaker-name:hover {
 /* ---------- organizers (clean 4-column grid, labels below photos) ---------- */
 .organizers-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 11.5rem));
-  gap: 1.5rem 2rem;
+  grid-template-columns: repeat(5, minmax(0, 11.5rem));
+  gap: 1.5rem 1.75rem;
 }
 .organizer-card {
   display: block;
@@ -612,7 +612,7 @@ a.speaker-name:hover {
     padding-right: 0.5rem;
   }
   .organizers-grid {
-    grid-template-columns: repeat(2, minmax(0, 12rem));
+    grid-template-columns: repeat(3, minmax(0, 11.5rem));
   }
 }
 

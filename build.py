@@ -179,7 +179,7 @@ def build_hero(sem):
 
     return """<section id="hero">
   <div class="container">
-    <p class="hero-kicker">Public Seminar Series &middot; University of Michigan</p>
+    <p class="hero-kicker">Robot Use Agent Seminar</p>
     <h1>%(title)s</h1>
     <p class="hero-sub">%(tagline)s</p>
     <div class="hero-actions">

@@ -1,7 +1,7 @@
 {
   "seminar": {
     "name": "Agentic Robotics Seminar",
-    "tagline": "A public talk series on agentic robotics, hosted at the University of Michigan.",
+    "tagline": "A public talk series on agentic robotics.",
     "teaser": {
       "image": "assets/teaser.jpg",
       "alt": "Eight frames of robots at work: inserting a peg, stacking cups, climbing a box, turning a Rubik's cube, playing mahjong, drawing on a whiteboard, solving tabletop tasks and hiding a ball under cups.",
@@ -69,6 +69,12 @@
       "name": "Zhaoning Wang",
       "affiliation": "University of Michigan",
       "homepage": "https://www.zhaoningwang.com/"
+    },
+    {
+      "slug": "quanquan-peng",
+      "name": "Quanquan Peng",
+      "affiliation": "UC San Diego",
+      "homepage": "https://pengqq.com/"
     }
   ],
   "speakers": [
@@ -244,63 +250,6 @@
       "work_links": {
         "ENPIRE": "https://research.nvidia.com/labs/gear/enpire/",
         "Cléo": "https://cleo.blog/"
-      }
-    },
-    {
-      "slug": "junyi-zhang",
-      "name": "Junyi Zhang",
-      "role": "Ph.D. candidate",
-      "affiliation": "UC Berkeley",
-      "homepage": "https://www.junyi42.com/",
-      "status": "tentative",
-      "date": "",
-      "talk_title": "",
-      "known_for": "Cléo, RATs",
-      "work_links": {
-        "Cléo": "https://cleo.blog/",
-        "RATs": "https://playful-rats.github.io/"
-      }
-    },
-    {
-      "slug": "jiaming-tang",
-      "name": "Jiaming Tang",
-      "role": "Ph.D. student, EECS",
-      "affiliation": "MIT",
-      "homepage": "https://jiamingtang.me/",
-      "status": "tentative",
-      "date": "",
-      "talk_title": "",
-      "known_for": "PEAR, VLASH",
-      "work_links": {
-        "PEAR": "https://mit-han-lab.github.io/pear-blog/"
-      }
-    },
-    {
-      "slug": "chenxiao-gao",
-      "name": "Chenxiao Gao",
-      "role": "Ph.D. student",
-      "affiliation": "Georgia Tech",
-      "homepage": "https://about.gaocx.io/",
-      "status": "tentative",
-      "date": "",
-      "talk_title": "",
-      "known_for": "RLE-Bench",
-      "work_links": {
-        "RLE-Bench": "https://rle-bench.github.io/"
-      }
-    },
-    {
-      "slug": "haoxiang-you",
-      "name": "Haoxiang You",
-      "role": "Ph.D. candidate",
-      "affiliation": "Yale University and ByteDance",
-      "homepage": "https://haoxiangyou.github.io/",
-      "status": "tentative",
-      "date": "",
-      "talk_title": "",
-      "known_for": "EmbodiedSWE",
-      "work_links": {
-        "EmbodiedSWE": "https://embodiedswe.github.io/"
       }
     }
   ]
