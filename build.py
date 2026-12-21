@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data", "seminar.json")
 PHOTO_TYPES = ("jpg", "jpeg", "png", "webp")
 STATUS_LABEL = {"tentative": "Tentative", "invited": "Invited", "confirmed": "Confirmed"}
+STATUS_RANK = {"confirmed": 0, "invited": 1, "tentative": 2}
 
 e = html.escape
 
@@ -239,12 +240,22 @@ def build_overview(sem):
 
 
 def build_schedule(sem, speakers):
-    credit_map = {}
+    base_credit_map = {}
     if sem.get("teaser") and sem["teaser"].get("credits"):
-        credit_map = {label: url for label, url in sem["teaser"]["credits"]}
+        base_credit_map = {label: url for label, url in sem["teaser"]["credits"]}
 
-    dated = sorted((s for s in speakers if s.get("date")), key=lambda s: s["date"])
-    order = dated + [s for s in speakers if not s.get("date")]
+    order = [
+        sp
+        for _, sp in sorted(
+            enumerate(speakers),
+            key=lambda item: (
+                STATUS_RANK.get(item[1].get("status", "tentative"), 9),
+                0 if item[1].get("date") else 1,
+                item[1].get("date") or "9999-99-99",
+                item[0],
+            ),
+        )
+    ]
 
     rows = []
     for sp in order:
@@ -273,19 +284,27 @@ def build_schedule(sem, speakers):
 
         if sp.get("talk_title"):
             title_html = '<div class="topic-title">%s</div>' % e(sp["talk_title"])
+        elif sp.get("video_url") and sp.get("known_for"):
+            title_html = '<div class="topic-title">%s</div>' % e(sp["known_for"])
         else:
             title_html = '<div class="topic-title tba">Title to be announced</div>'
 
+        credit_map = dict(base_credit_map)
+        if sp.get("work_links"):
+            credit_map.update(sp["work_links"])
         related_html = render_related_work(sp.get("known_for", ""), credit_map)
 
         scls = sp.get("status", "tentative")
         status_html = '<span class="status-tag %s">%s</span>' % (e(scls), e(status_label(sp)))
 
         extra_links = []
-        for key, label in (("paper_url", "Paper"), ("slides_url", "Slides"), ("video_url", "Video")):
+        for key, label in (("video_url", "YouTube"), ("slides_url", "Slides"), ("paper_url", "Paper")):
             if sp.get(key):
-                extra_links.append('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(sp[key]), label))
-        links_html = '<div class="row-links">%s</div>' % " &middot; ".join(extra_links) if extra_links else ""
+                extra_links.append(
+                    '<a class="resource-link" href="%s" target="_blank" rel="noopener">%s</a>'
+                    % (e(sp[key]), label)
+                )
+        links_html = '\n          <div class="row-links">%s</div>' % "".join(extra_links) if extra_links else ""
 
         rows.append("""<div class="schedule-row">
         <div class="%(date_cls)s">%(date_text)s</div>
@@ -329,7 +348,7 @@ def build_schedule(sem, speakers):
         <div>Date</div>
         <div>Speaker</div>
         <div>Topic &amp; Related Work</div>
-        <div>Status</div>
+        <div>Status &amp; Resources</div>
       </div>
       %(rows)s
     </div>

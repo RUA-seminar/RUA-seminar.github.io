@@ -42,7 +42,8 @@
     },
     "overview": "With the advancement of coding agents (such as Astra, Fable and Gemini 4), robotics is witnessing a rapid methodological paradigm change. Agentic robotics builds on general-purpose AI agents: models that reason about a task, write and run code, call tools and learned skills through a harness, check the outcome and improve from their own experience. The new area spans code as policy, reinforcement learning, System 1 and System 2 design, distillation and efficient real-time inference (with more to come). We bring practitioners from agentic robotics together to publicly share and discuss the latest advancements in these directions. All the videos will be made public.",
     "contact_email": "jun@j-lab.ai",
-    "join_url": ""
+    "join_url": "",
+    "youtube_url": "https://www.youtube.com/@RUASeminar"
   },
   "organizers": [
     {
@@ -77,10 +78,173 @@
       "role": "Ph.D. student, Computer Science",
       "affiliation": "Harvard University",
       "homepage": "https://hrh6666.github.io/",
-      "status": "tentative",
+      "status": "confirmed",
+      "date": "2026-12-16",
+      "talk_title": "RAX: Scaling Online Exploration for Robot Agents",
+      "known_for": "RAX",
+      "video_url": "https://youtu.be/5hm6cdBh_IY",
+      "work_links": {
+        "RAX": "https://robot-agent-exploration.com/"
+      }
+    },
+    {
+      "slug": "hanxiao-jiang",
+      "name": "Hanxiao Jiang",
+      "role": "Ph.D. student, Computer Science",
+      "affiliation": "Columbia University",
+      "homepage": "https://jianghanxiao.github.io/",
+      "status": "confirmed",
+      "date": "2026-12-18",
+      "talk_title": "Pixel Code Policy: Discovering Simple Visuomotor Programs from Demonstrations",
+      "known_for": "Pixel Code Policy",
+      "video_url": "https://youtu.be/YRykbaogQyk",
+      "slides_url": "https://claude.ai/artifact/Uu5WBSo6cSqMX2T7k5qwjW",
+      "work_links": {
+        "Pixel Code Policy": "https://jianghanxiao.github.io/pixel-code-policy/"
+      }
+    },
+    {
+      "slug": "isabella-liu",
+      "name": "Isabella Liu",
+      "role": "Ph.D. candidate",
+      "affiliation": "UC San Diego",
+      "homepage": "https://www.liuisabella.com/",
+      "status": "confirmed",
+      "date": "2027-01-15",
+      "talk_title": "",
+      "known_for": "Recova, ASENA",
+      "work_links": {
+        "Recova": "https://www.liuisabella.com/Recova/",
+        "ASENA": "https://asena-bot.github.io/"
+      }
+    },
+    {
+      "slug": "runyu-lu",
+      "name": "Runyu Lu",
+      "role": "Ph.D. student, Computer Science and Engineering",
+      "affiliation": "University of Michigan and NVIDIA GEAR Lab",
+      "homepage": "https://runyulu.com/",
+      "status": "confirmed",
       "date": "",
       "talk_title": "",
-      "known_for": "RAX"
+      "known_for": "ASPIRE",
+      "work_links": {
+        "ASPIRE": "https://research.nvidia.com/labs/gear/aspire/"
+      }
+    },
+    {
+      "slug": "yuanbo-yang",
+      "name": "Yuanbo Yang",
+      "role": "Ph.D. student",
+      "affiliation": "UC San Diego",
+      "homepage": "https://freemty.github.io/",
+      "status": "confirmed",
+      "date": "",
+      "talk_title": "",
+      "known_for": "ORA",
+      "work_links": {
+        "ORA": "https://fastrua.ai/ora/"
+      }
+    },
+    {
+      "slug": "junli-ren",
+      "name": "Junli Ren",
+      "role": "Ph.D. student",
+      "affiliation": "HKU",
+      "homepage": "https://renjunli99.github.io/",
+      "status": "confirmed",
+      "date": "",
+      "talk_title": "",
+      "known_for": "ATLAS",
+      "work_links": {
+        "ATLAS": "https://atlas-humanoid.github.io/"
+      }
+    },
+    {
+      "slug": "siyi-stella-chen",
+      "name": "Siyi (Stella) Chen",
+      "role": "Ph.D. student, ECE",
+      "affiliation": "University of Michigan and NVIDIA",
+      "homepage": "https://chicychen.github.io/",
+      "status": "confirmed",
+      "date": "",
+      "talk_title": "",
+      "known_for": "VoLo, SpaceTools",
+      "work_links": {
+        "VoLo": "https://chicychen.github.io/VoLo/",
+        "SpaceTools": "https://spacetools.github.io/"
+      }
+    },
+    {
+      "slug": "jenai-xuning-yang",
+      "name": "Jenai Xuning Yang",
+      "role": "Senior Research Scientist",
+      "affiliation": "NVIDIA",
+      "homepage": "https://www.xuningyang.com/",
+      "status": "confirmed",
+      "date": "",
+      "talk_title": "",
+      "known_for": "Astranomy",
+      "work_links": {
+        "Astranomy": "https://research.nvidia.com/labs/srl/projects/astranomy/"
+      }
+    },
+    {
+      "slug": "jianglong-ye",
+      "name": "Jianglong Ye",
+      "role": "Ph.D. student",
+      "affiliation": "UC San Diego",
+      "homepage": "https://jianglongye.com/",
+      "status": "confirmed",
+      "date": "",
+      "talk_title": "",
+      "known_for": "RoboSkills",
+      "work_links": {
+        "RoboSkills": "https://openrobokit.com/roboskills/"
+      }
+    },
+    {
+      "slug": "kangrui-wang",
+      "name": "Kangrui Wang",
+      "role": "Ph.D. student",
+      "affiliation": "Northwestern University",
+      "homepage": "",
+      "status": "confirmed",
+      "date": "",
+      "talk_title": "",
+      "known_for": "Embodied First Exam",
+      "work_links": {
+        "Embodied First Exam": "https://www.embodied-first-exam.ai/"
+      }
+    },
+    {
+      "slug": "xiaoyu-huang",
+      "name": "Xiaoyu Huang",
+      "role": "Ph.D. student",
+      "affiliation": "UC Berkeley",
+      "homepage": "https://whoknowsssss.github.io/al-folio/",
+      "status": "invited",
+      "date": "",
+      "talk_title": "",
+      "known_for": "Perceptive Humanoid Parkour",
+      "work_links": {
+        "Perceptive Humanoid Parkour": "https://php-parkour.github.io/"
+      }
+    },
+    {
+      "slug": "wenli-xiao",
+      "name": "Wenli Xiao",
+      "role": "Ph.D. student, Robotics",
+      "affiliation": "Carnegie Mellon University",
+      "homepage": "https://wenlixiao.com/",
+      "status": "invited",
+      "date": "",
+      "talk_title": "",
+      "known_for": "ENPIRE, Cléo",
+      "work_links": {
+        "ENPIRE": "https://research.nvidia.com/labs/gear/enpire/",
+        "Cléo": "https://cleo.blog/"
+      }
     },
     {
       "slug": "junyi-zhang",
@@ -91,40 +255,11 @@
       "status": "tentative",
       "date": "",
       "talk_title": "",
-      "known_for": "Cléo, RATs"
-    },
-    {
-      "slug": "xiaoyu-huang",
-      "name": "Xiaoyu Huang",
-      "role": "Ph.D. student",
-      "affiliation": "UC Berkeley",
-      "homepage": "https://whoknowsssss.github.io/al-folio/",
-      "status": "tentative",
-      "date": "",
-      "talk_title": "",
-      "known_for": "Perceptive Humanoid Parkour"
-    },
-    {
-      "slug": "runyu-lu",
-      "name": "Runyu Lu",
-      "role": "Ph.D. student, Computer Science and Engineering",
-      "affiliation": "University of Michigan and NVIDIA GEAR Lab",
-      "homepage": "https://runyulu.com/",
-      "status": "tentative",
-      "date": "",
-      "talk_title": "",
-      "known_for": "ASPIRE"
-    },
-    {
-      "slug": "isabella-liu",
-      "name": "Isabella Liu",
-      "role": "Ph.D. candidate",
-      "affiliation": "UC San Diego",
-      "homepage": "https://www.liuisabella.com/",
-      "status": "tentative",
-      "date": "",
-      "talk_title": "",
-      "known_for": "Recova, ASENA"
+      "known_for": "Cléo, RATs",
+      "work_links": {
+        "Cléo": "https://cleo.blog/",
+        "RATs": "https://playful-rats.github.io/"
+      }
     },
     {
       "slug": "jiaming-tang",
@@ -135,29 +270,38 @@
       "status": "tentative",
       "date": "",
       "talk_title": "",
-      "known_for": "PEAR, VLASH"
+      "known_for": "PEAR, VLASH",
+      "work_links": {
+        "PEAR": "https://mit-han-lab.github.io/pear-blog/"
+      }
     },
     {
-      "slug": "yuanbo-yang",
-      "name": "Yuanbo Yang",
+      "slug": "chenxiao-gao",
+      "name": "Chenxiao Gao",
       "role": "Ph.D. student",
-      "affiliation": "UC San Diego",
-      "homepage": "https://freemty.github.io/",
+      "affiliation": "Georgia Tech",
+      "homepage": "https://about.gaocx.io/",
       "status": "tentative",
       "date": "",
       "talk_title": "",
-      "known_for": "ORA"
+      "known_for": "RLE-Bench",
+      "work_links": {
+        "RLE-Bench": "https://rle-bench.github.io/"
+      }
     },
     {
-      "slug": "hanxiao-jiang",
-      "name": "Hanxiao Jiang",
-      "role": "Ph.D. student, Computer Science",
-      "affiliation": "Columbia University",
-      "homepage": "https://jianghanxiao.github.io/",
+      "slug": "haoxiang-you",
+      "name": "Haoxiang You",
+      "role": "Ph.D. candidate",
+      "affiliation": "Yale University and ByteDance",
+      "homepage": "https://haoxiangyou.github.io/",
       "status": "tentative",
       "date": "",
       "talk_title": "",
-      "known_for": "Pixel Code Policy"
+      "known_for": "EmbodiedSWE",
+      "work_links": {
+        "EmbodiedSWE": "https://embodiedswe.github.io/"
+      }
     }
   ]
 }
