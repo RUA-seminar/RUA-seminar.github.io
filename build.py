@@ -204,8 +204,10 @@ def build_overview(sem):
         rec_val = "All videos will be made public"
 
     if sem.get("join_url"):
-        contact_val = '<a href="%s" target="_blank" rel="noopener">Join livestream</a> &middot; <a href="mailto:%s">%s</a>' % (
+        pc = ' (Passcode: %s)' % e(sem["join_passcode"]) if sem.get("join_passcode") else ""
+        contact_val = '<a href="%s" target="_blank" rel="noopener">Zoom</a>%s &middot; <a href="mailto:%s">%s</a>' % (
             e(sem["join_url"]),
+            pc,
             mail,
             mail,
         )
@@ -238,27 +240,33 @@ def build_overview(sem):
     }
 
 
-def render_schedule_row(sp, row_cls="schedule-row"):
+def render_schedule_row(sp, row_cls="schedule-row", join_url="", in_drawer=False):
     if sp.get("date"):
         date_text = e(nice_date(sp["date"]))
         if sp.get("time"):
             date_text = "%s<br>%s" % (date_text, e(sp["time"]))
-        date_cls = "cell-date"
-        if not sp.get("video_url"):
-            date_text = '%s<span class="date-tag">Upcoming</span>' % date_text
+        if in_drawer:
+            date_cls = "cell-date tba"
+        else:
+            date_cls = "cell-date"
+            if not sp.get("video_url"):
+                date_text = '%s<span class="date-tag">Upcoming</span>' % date_text
     else:
         date_text = "Date TBA"
         date_cls = "cell-date tba"
 
     src = photo(sp["slug"])
     if src:
-        avatar = '<div class="speaker-avatar"><img src="%s" alt="Portrait of %s"></div>' % (e(src), e(sp["name"]))
+        avatar_inner = '<img src="%s" alt="Portrait of %s">' % (e(src), e(sp["name"]))
     else:
-        avatar = '<div class="speaker-avatar" aria-hidden="true">%s</div>' % e(initials(sp["name"]))
+        avatar_inner = e(initials(sp["name"]))
 
     if sp.get("homepage"):
-        name_html = '<a class="speaker-name" href="%s" target="_blank" rel="noopener">%s</a>' % (e(sp["homepage"]), e(sp["name"]))
+        hp = e(sp["homepage"])
+        avatar = '<a class="speaker-avatar" href="%s" target="_blank" rel="noopener" aria-label="%s homepage">%s</a>' % (hp, e(sp["name"]), avatar_inner)
+        name_html = '<a class="speaker-name" href="%s" target="_blank" rel="noopener">%s</a>' % (hp, e(sp["name"]))
     else:
+        avatar = '<div class="speaker-avatar" aria-hidden="true">%s</div>' % avatar_inner
         name_html = '<span class="speaker-name">%s</span>' % e(sp["name"])
 
     aff_parts = [x for x in (sp.get("role"), sp.get("affiliation")) if x]
@@ -285,6 +293,8 @@ def render_schedule_row(sp, row_cls="schedule-row"):
         resources.append('<a href="%s" target="_blank" rel="noopener">YouTube</a>' % e(sp["video_url"]))
     if sp.get("slides_url"):
         resources.append('<a href="%s" target="_blank" rel="noopener">Slides</a>' % e(sp["slides_url"]))
+    if sp.get("date") and not sp.get("video_url") and not in_drawer and join_url:
+        resources.append('<a href="%s" target="_blank" rel="noopener">Zoom</a>' % e(join_url))
     if resources:
         res_html = "\n          ".join(resources)
     else:
@@ -321,22 +331,28 @@ def build_schedule(sem, speakers):
     indexed = list(enumerate(speakers))
     dated = [
         sp for _, sp in sorted(
-            (item for item in indexed if item[1].get("date")),
+            (item for item in indexed if item[1].get("date") and item[1].get("talk_title")),
             key=lambda item: (item[1]["date"], item[0]),
             reverse=True,
         )
     ]
     tba = [
         sp for _, sp in sorted(
-            (item for item in indexed if not item[1].get("date")),
-            key=lambda item: (STATUS_RANK.get(item[1].get("status", "tentative"), 9), item[0]),
+            (item for item in indexed if not (item[1].get("date") and item[1].get("talk_title"))),
+            key=lambda item: (
+                0 if item[1].get("date") else 1,
+                item[1].get("date") or "9999-99-99",
+                STATUS_RANK.get(item[1].get("status", "tentative"), 9),
+                item[0],
+            ),
         )
     ]
 
     dated_rows = []
+    join_url = sem.get("join_url", "")
     for sp in dated:
         cls = "schedule-row is-past" if sp.get("video_url") else "schedule-row is-upcoming"
-        dated_rows.append(render_schedule_row(sp, row_cls=cls))
+        dated_rows.append(render_schedule_row(sp, row_cls=cls, join_url=join_url, in_drawer=False))
 
     drawer_html = ""
     if tba:
@@ -347,13 +363,13 @@ def build_schedule(sem, speakers):
                 mini_avatars.append('<img class="mini-avatar" src="%s" alt="">' % e(src))
             else:
                 mini_avatars.append('<span class="mini-avatar mini-initials" aria-hidden="true">%s</span>' % e(initials(sp["name"])))
-        tba_rows = [render_schedule_row(sp, row_cls="schedule-row is-tba") for sp in tba]
+        tba_rows = [render_schedule_row(sp, row_cls="schedule-row is-tba", in_drawer=True) for sp in tba]
         drawer_html = """
     <details class="upcoming-drawer">
       <summary class="upcoming-summary">
         <span class="upcoming-summary-left">
           <span class="upcoming-label">Upcoming Speakers</span>
-          <span class="upcoming-count">%(count)d speakers &middot; Date TBA</span>
+          <span class="upcoming-count">%(count)d speakers &middot; TBD</span>
           <span class="avatar-stack" aria-hidden="true">%(avatars)s</span>
         </span>
         <span class="upcoming-toggle">

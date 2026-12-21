@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Generate crisp, high-contrast 1280x720 YouTube talk thumbnails.
+"""Generate Swiss Editorial 1280x720 YouTube talk thumbnails (Scheme A + L1).
 
 Uses speaker metadata and portraits from data/seminar.json + assets/people/,
-the bold pure-code badge from assets/logo-mark.svg, bundled local fonts from
-assets/fonts/, and a scannable SVG QR code pointing directly to each talk's
-YouTube recording URL (via segno when installed).
+bundled local editorial fonts (EB Garamond, Inter, JetBrains Mono) from
+assets/fonts/, the L1 pure Swiss gripper mark geometry, and a scannable SVG QR
+code (via segno) pointing directly to each talk's YouTube recording (or Zoom
+join link for upcoming talks).
+
+Presets:
+    rua (default) — Scheme A: Swiss Editorial (#FFFFFF / #000000 / scalpel #C6011F line)
+    colloquium    — Scheme B: Warm University Colloquium (#F6F3EC / #0D1F3C / #9E2A2B)
+    dark          — Scheme C: Editorial Obsidian Dark (#0A0A0A / #F5F5F5 / #E53935)
 
 Examples:
+    python3 scripts/make_thumbnail.py --all-dated
     python3 scripts/make_thumbnail.py --all-recorded
-    python3 scripts/make_thumbnail.py runhan-huang --ep 1
     python3 scripts/make_thumbnail.py runhan-huang --ep 1 --theme dark --out /tmp/preview.png
 """
 import argparse
@@ -29,46 +35,77 @@ from urllib.parse import urlparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "seminar.json")
 OUT_DIR = os.path.join(ROOT, "assets", "thumbnails")
-LOGO_MARK = os.path.join(ROOT, "assets", "logo-mark.svg")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PHOTO_TYPES = ("jpg", "jpeg", "png", "webp")
-CHANNEL_TEXT = "youtube.com/@RUASeminarSeries"
+CHANNEL_TEXT = "youtube.com/@RUASeminar"
 
 THEMES = {
     "rua": {
         "bg": "#FFFFFF",
-        "ink": "#111111",
-        "muted": "#52525B",
+        "ink": "#000000",
+        "body": "#1A1A1A",
+        "muted": "#555555",
         "accent": "#C6011F",
-        "bar_rest": "#111111",
-        "border": "#E4E4E7",
-        "photo_border": "#D4D4D8",
-        "qr_fg": "#111111",
+        "rule": "#000000",
+        "rule_soft": "#E0E0E0",
+        "zoom_color": "#000000",
+        "qr_fg": "#000000",
         "qr_bg": "#FFFFFF",
+        "qr_border": 0,
+        "qr_pad_bg": "transparent",
+        "poster_frame": False,
+        "mat_frame": False,
+        "italic_kicker": False,
+    },
+    "colloquium": {
+        "bg": "#F6F3EC",
+        "ink": "#0D1F3C",
+        "body": "#1E3252",
+        "muted": "#4A5568",
+        "accent": "#9E2A2B",
+        "rule": "rgba(13, 31, 60, 0.22)",
+        "rule_soft": "rgba(13, 31, 60, 0.18)",
+        "zoom_color": "#9E2A2B",
+        "qr_fg": "#0D1F3C",
+        "qr_bg": "#F6F3EC",
+        "qr_border": 0,
+        "qr_pad_bg": "transparent",
+        "poster_frame": True,
+        "mat_frame": True,
+        "italic_kicker": True,
     },
     "dark": {
-        "bg": "#0B0C0E",
+        "bg": "#0A0A0A",
         "ink": "#FFFFFF",
-        "muted": "#A1A1AA",
+        "body": "#D4D4D4",
+        "muted": "#8A8A8A",
         "accent": "#E53935",
-        "bar_rest": "#27272A",
-        "border": "#27272A",
-        "photo_border": "#3F3F46",
-        "qr_fg": "#0B0C0E",
+        "rule": "#2A2A2A",
+        "rule_soft": "#2A2A2A",
+        "zoom_color": "#D4D4D4",
+        "qr_fg": "#0A0A0A",
         "qr_bg": "#FFFFFF",
-    },
-    "slate": {
-        "bg": "#FFFFFF",
-        "ink": "#0F172A",
-        "muted": "#475569",
-        "accent": "#1D4ED8",
-        "bar_rest": "#0F172A",
-        "border": "#CBD5E1",
-        "photo_border": "#CBD5E1",
-        "qr_fg": "#0F172A",
-        "qr_bg": "#FFFFFF",
+        "qr_border": 2,
+        "qr_pad_bg": "#FFFFFF",
+        "poster_frame": False,
+        "mat_frame": False,
+        "italic_kicker": False,
     },
 }
+
+L1_MARK_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+  <path d="M 40.5 9.1 A 24.5 24.5 0 1 1 23.5 9.1"
+        fill="none" stroke="{ink}" stroke-width="3.2" stroke-linecap="round"/>
+  <polygon points="36.2,7.5 43.2,6.2 40.8,13.1" fill="{ink}"/>
+  <line x1="32" y1="6.5" x2="32" y2="21"
+        stroke="{ink}" stroke-width="4.2" stroke-linecap="round"/>
+  <rect x="17.5" y="19" width="29" height="5.2" rx="1.6" fill="{ink}"/>
+  <path d="M 20.5 23 V 34.5 L 25.2 40.5 V 43.2"
+        fill="none" stroke="{ink}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 43.5 23 V 34.5 L 38.8 40.5 V 43.2"
+        fill="none" stroke="{ink}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="37" r="4.8" fill="{accent}"/>
+</svg>"""
 
 e = html.escape
 
@@ -106,14 +143,14 @@ def font_data_uri(filename):
     return f"data:font/woff2;base64,{b64}"
 
 
-def qr_svg_inline(url, fg="#111111", bg="#FFFFFF"):
+def qr_svg_inline(url, fg="#000000", bg="#FFFFFF", border=0):
     try:
         import segno
     except ImportError:
         return ""
     qr = segno.make(url, error="m")
     buf = io.BytesIO()
-    qr.save(buf, kind="svg", xmldecl=False, svgns=True, omitsize=True, border=1, dark=fg, light=bg)
+    qr.save(buf, kind="svg", xmldecl=False, svgns=True, omitsize=True, border=border, dark=fg, light=bg)
     return buf.getvalue().decode("utf-8")
 
 
@@ -131,54 +168,66 @@ def split_title(full_title, fallback_known_for=""):
     text = (full_title or fallback_known_for or "Seminar Talk").strip()
     if ":" in text:
         head, tail = text.split(":", 1)
-        return head.strip() + ":", tail.strip()
+        return head.strip(), tail.strip()
     return text, ""
+
+
+def strip_scheme(url):
+    for prefix in ("https://", "http://"):
+        if url.startswith(prefix):
+            return url[len(prefix):]
+    return url
 
 
 def initials(name):
     return "".join(w[0] for w in name.split()[:2]).upper()
 
 
-def resolve_qr_url(sp, explicit_qr_url):
+def resolve_qr_url(sp, sem, explicit_qr_url):
     if explicit_qr_url:
         return explicit_qr_url
     if sp.get("video_url"):
         return sp["video_url"]
+    if sem.get("join_url"):
+        return sem["join_url"]
     return "https://rua-seminar.github.io/"
 
 
-def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
-               date_override=None, time_override=None, qr_url=None):
+def build_html(sp, sem, ep, theme_cfg, title_override=None, subtitle_override=None,
+               date_override=None, time_override=None, zoom_override=None,
+               passcode_override=None, qr_url=None):
     raw_title = title_override if title_override is not None else (sp.get("talk_title") or sp.get("known_for") or "")
     head, sub = split_title(raw_title, sp.get("known_for", ""))
     if subtitle_override is not None:
         sub = subtitle_override
 
-    date_str = date_override if date_override is not None else nice_date(sp.get("date", ""))
-    if time_override:
-        date_str = f"{date_str} &middot; {e(time_override)}"
-    else:
-        date_str = e(date_str)
+    base_date = date_override if date_override is not None else nice_date(sp.get("date", ""))
+    time_str = time_override if time_override is not None else (sp.get("time") or "")
+    date_line = f"{base_date} · {time_str}" if time_str else base_date
 
-    # Large, bold typography sized for crisp small-card YouTube legibility
+    zoom_url = zoom_override if zoom_override is not None else (sp.get("join_url") or sem.get("join_url") or "")
+    passcode = passcode_override if passcode_override is not None else (sp.get("join_passcode") or sem.get("join_passcode") or "")
+
+    # Adaptive EB Garamond sizing for crisp Swiss poster hierarchy
     head_len = len(head)
     if head_len <= 10:
-        head_size = "92px"
-    elif head_len <= 20:
-        head_size = "68px"
+        head_size = "76px"
+    elif head_len <= 22:
+        head_size = "62px"
     else:
-        head_size = "54px"
+        head_size = "52px"
 
     sub_len = len(sub)
     if sub_len <= 44:
-        sub_size = "48px"
+        sub_size = "46px"
     elif sub_len <= 64:
-        sub_size = "42px"
+        sub_size = "40px"
     else:
-        sub_size = "36px"
+        sub_size = "35px"
 
-    ep_num = f"{ep:02d}" if ep is not None else ""
-    ep_html = f'<span class="series-num">{ep_num}</span>' if ep_num else ""
+    ep_label = f"NO. {ep:02d}" if ep is not None else "SEMINAR"
+    if theme_cfg["italic_kicker"]:
+        ep_label = f"LECTURE {ep_label}"
 
     photo_path = find_photo(sp["slug"])
     if photo_path:
@@ -186,21 +235,60 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
     else:
         portrait_html = f'<div class="portrait-fallback">{e(initials(sp["name"]))}</div>'
 
-    logo_html = ""
-    if os.path.exists(LOGO_MARK):
-        logo_html = f'<img class="series-logo" src="{image_data_uri(LOGO_MARK)}" alt="">'
+    mark_svg = L1_MARK_SVG.format(ink=theme_cfg["ink"], accent=theme_cfg["accent"])
 
-    actual_qr_url = resolve_qr_url(sp, qr_url)
-    qr_svg = qr_svg_inline(actual_qr_url, fg=theme_cfg["qr_fg"], bg=theme_cfg["qr_bg"])
-    qr_caption = "SCAN FOR VIDEO" if sp.get("video_url") and not qr_url else "SCAN FOR SITE"
+    actual_qr_url = resolve_qr_url(sp, sem, qr_url)
+    qr_svg = qr_svg_inline(
+        actual_qr_url,
+        fg=theme_cfg["qr_fg"],
+        bg=theme_cfg["qr_bg"],
+        border=theme_cfg["qr_border"],
+    )
     qr_block = (
-        f'<div class="qr-box" aria-label="QR code for {e(actual_qr_url)}">{qr_svg}</div>'
+        f'<div class="qr" aria-label="QR code for {e(actual_qr_url)}">{qr_svg}</div>'
         if qr_svg else ""
     )
 
-    f_sans_n = font_data_uri("instrument-sans-latin-wght-normal.woff2")
-    f_sans_i = font_data_uri("instrument-sans-latin-wght-italic.woff2")
-    sub_html = f'<p class="talk-subtitle">{e(sub)}</p>' if sub else ""
+    if zoom_url:
+        zoom_display = strip_scheme(zoom_url)
+        zoom_html = f'<div class="m-zoom">Zoom: {e(zoom_display)}</div>'
+        if passcode:
+            sub_meta_html = (
+                f'<div class="m-sub">Passcode <b>{e(passcode)}</b> &nbsp;&middot;&nbsp; rua-seminar.github.io</div>'
+            )
+        else:
+            sub_meta_html = f'<div class="m-sub">rua-seminar.github.io &nbsp;&middot;&nbsp; {CHANNEL_TEXT}</div>'
+    else:
+        zoom_html = '<div class="m-zoom">rua-seminar.github.io</div>'
+        sub_meta_html = f'<div class="m-sub">{CHANNEL_TEXT}</div>'
+
+    f_eb_n = font_data_uri("eb-garamond-normal.woff2")
+    f_eb_i = font_data_uri("eb-garamond-italic.woff2")
+    f_inter = font_data_uri("inter-normal.woff2")
+    f_mono = font_data_uri("jetbrains-mono-normal.woff2")
+    sub_html = f'<p class="subtitle">{e(sub)}</p>' if sub else ""
+
+    if theme_cfg["poster_frame"]:
+        masthead_html = f"""<div class="masthead colloquium-masthead">
+      <div class="series-italic">Robot Use Agent Seminar</div>
+      <div class="series-ep">{e(ep_label)}</div>
+    </div>"""
+        red_rule_html = ""
+        outer_open = '<div class="outer"><div class="page framed">'
+        outer_close = "</div></div>"
+    else:
+        masthead_html = f"""<div class="masthead">
+      {mark_svg}
+      <div class="series">Robot Use Agent Seminar</div>
+      <div class="series-ep">{e(ep_label)}</div>
+    </div>"""
+        red_rule_html = '<div class="red-rule"></div>'
+        outer_open = '<div class="page">'
+        outer_close = "</div>"
+
+    portrait_cls = "portrait mat" if theme_cfg["mat_frame"] else "portrait"
+    caption_cls = "speaker-caption centered" if theme_cfg["mat_frame"] else "speaker-caption"
+    aff_style = "font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 21px;" if theme_cfg["italic_kicker"] else ""
 
     return f"""<!doctype html>
 <html lang="en">
@@ -208,16 +296,28 @@ def build_html(sp, ep, theme_cfg, title_override=None, subtitle_override=None,
 <meta charset="utf-8">
 <style>
 @font-face {{
-  font-family: "Instrument Sans";
-  src: url("{f_sans_n}") format("woff2");
-  font-weight: 400 700;
+  font-family: "EB Garamond";
+  src: url("{f_eb_n}") format("woff2");
+  font-weight: 400 800;
   font-style: normal;
 }}
 @font-face {{
-  font-family: "Instrument Sans";
-  src: url("{f_sans_i}") format("woff2");
-  font-weight: 400 700;
+  font-family: "EB Garamond";
+  src: url("{f_eb_i}") format("woff2");
+  font-weight: 400 800;
   font-style: italic;
+}}
+@font-face {{
+  font-family: "Inter";
+  src: url("{f_inter}") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}}
+@font-face {{
+  font-family: "JetBrains Mono";
+  src: url("{f_mono}") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
 }}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{
@@ -226,34 +326,29 @@ html, body {{
   overflow: hidden;
   background: {theme_cfg["bg"]};
   color: {theme_cfg["ink"]};
-  font-family: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }}
-.canvas {{
-  position: relative;
+.outer {{
   width: 1280px;
   height: 720px;
-  background: {theme_cfg["bg"]};
-  padding: 36px 46px 34px 48px;
+  padding: 28px;
+}}
+.page {{
+  width: 1280px;
+  height: 720px;
+  padding: 54px 64px 50px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 432px;
-  column-gap: 40px;
+  grid-template-columns: minmax(0, 1fr) 392px;
+  column-gap: 64px;
 }}
-.top-accent {{
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: {theme_cfg["bar_rest"]};
-}}
-.top-accent-lead {{
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 240px;
-  height: 8px;
-  background: {theme_cfg["accent"]};
+.page.framed {{
+  width: 100%;
+  height: 100%;
+  border: 1px solid {theme_cfg["rule"]};
+  padding: 36px 46px 34px;
+  grid-template-columns: minmax(0, 1fr) 374px;
+  column-gap: 54px;
 }}
 .left {{
   display: flex;
@@ -261,117 +356,148 @@ html, body {{
   justify-content: space-between;
   min-width: 0;
 }}
-.series-row {{
+.masthead {{
   display: flex;
   align-items: center;
   gap: 14px;
 }}
-.series-logo {{
-  width: 48px;
-  height: 48px;
+.masthead svg {{
+  width: 34px;
+  height: 34px;
   display: block;
   flex: none;
 }}
-.series-heading {{
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: {theme_cfg["ink"]};
+.colloquium-masthead {{
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid {theme_cfg["rule_soft"]};
 }}
-.series-num {{
-  color: {theme_cfg["accent"]};
-  margin-left: 8px;
-}}
-.title-block {{
-  padding: 12px 0 10px;
-}}
-.talk-head {{
-  font-size: {head_size};
-  font-weight: 700;
-  line-height: 1.03;
-  letter-spacing: -0.03em;
-  color: {theme_cfg["accent"]};
-  margin-bottom: 16px;
-}}
-.talk-subtitle {{
-  font-size: {sub_size};
+.series {{
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: {theme_cfg["ink"]};
 }}
-.meta-row {{
+.series-italic {{
+  font-family: "EB Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 25px;
+  font-weight: 500;
+  color: {theme_cfg["accent"]};
+  letter-spacing: 0.01em;
+}}
+.series-ep {{
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: {theme_cfg["muted"]};
+  margin-left: auto;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}}
+.title-wrap {{
+  padding: 12px 0;
+}}
+.red-rule {{
+  width: 34px;
+  height: 3px;
+  background: {theme_cfg["accent"]};
+  margin-bottom: 24px;
+}}
+.title {{
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: {head_size};
+  font-weight: 500;
+  line-height: 0.99;
+  letter-spacing: -0.02em;
+  color: {theme_cfg["ink"]};
+  margin-bottom: 18px;
+}}
+.subtitle {{
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: {sub_size};
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+  color: {theme_cfg["body"]};
+  max-width: 660px;
+}}
+.meta {{
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding-top: 20px;
-  border-top: 2px solid {theme_cfg["border"]};
+  gap: 22px;
+  padding-top: 22px;
+  border-top: 1px solid {theme_cfg["rule"]};
 }}
-.qr-box {{
-  width: 106px;
-  height: 106px;
+.qr {{
+  width: 102px;
+  height: 102px;
   flex: none;
-  padding: 4px;
-  border-radius: 4px;
-  border: 2px solid {theme_cfg["ink"]};
-  background: {theme_cfg["qr_bg"]};
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: {theme_cfg["qr_pad_bg"]};
 }}
-.qr-box svg {{
+.qr svg {{
   width: 100%;
   height: 100%;
   display: block;
 }}
-.meta-text {{
+.meta-lines {{
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
 }}
-.meta-kicker {{
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: {theme_cfg["accent"]};
-}}
-.meta-date {{
-  font-size: 29px;
-  font-weight: 700;
-  line-height: 1.15;
+.m-date {{
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.16;
   letter-spacing: -0.015em;
   color: {theme_cfg["ink"]};
+  white-space: nowrap;
 }}
-.meta-urls {{
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 17px;
+.m-zoom {{
+  font-family: "JetBrains Mono", monospace;
+  font-size: 19px;
   font-weight: 500;
+  line-height: 1.25;
+  color: {theme_cfg["zoom_color"]};
+  white-space: nowrap;
+}}
+.m-sub {{
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.25;
   color: {theme_cfg["muted"]};
   white-space: nowrap;
+}}
+.m-sub b {{
+  color: {theme_cfg["ink"]};
+  font-weight: 600;
 }}
 .right {{
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: flex-start;
-  padding-top: 10px;
 }}
-.portrait-frame {{
-  width: 424px;
-  height: 424px;
-  border-radius: 6px;
-  border: 1.5px solid {theme_cfg["photo_border"]};
+.portrait {{
+  width: 392px;
+  height: 472px;
   overflow: hidden;
-  background: #F4F4F5;
-  margin-bottom: 18px;
+  background: #F2F2F2;
 }}
-.portrait-frame img {{
+.portrait.mat {{
+  width: 374px;
+  height: 446px;
+  border: 1px solid {theme_cfg["rule_soft"]};
+  padding: 6px;
+  background: #FBF9F4;
+}}
+.portrait img {{
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   display: block;
 }}
 .portrait-fallback {{
@@ -379,56 +505,66 @@ html, body {{
   height: 100%;
   display: grid;
   place-items: center;
+  font-family: "EB Garamond", Georgia, serif;
   font-size: 96px;
-  font-weight: 700;
-  color: {theme_cfg["ink"]};
-}}
-.speaker-name {{
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
-  color: {theme_cfg["ink"]};
-  text-align: center;
-}}
-.speaker-aff {{
-  margin-top: 6px;
-  font-size: 24px;
   font-weight: 500;
-  line-height: 1.25;
-  color: {theme_cfg["muted"]};
+  color: {theme_cfg["ink"]};
+}}
+.speaker-caption {{
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid {theme_cfg["rule_soft"]};
+}}
+.speaker-caption.centered {{
+  margin-top: 18px;
+  padding-top: 0;
+  border-top: 0;
   text-align: center;
+}}
+.sp-name {{
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: {theme_cfg["ink"]};
+}}
+.sp-aff {{
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+  color: {theme_cfg["muted"]};
+  letter-spacing: 0.01em;
+  {aff_style}
 }}
 </style>
 </head>
 <body>
-<div class="canvas">
-  <div class="top-accent"></div>
-  <div class="top-accent-lead"></div>
+{outer_open}
   <div class="left">
-    <div class="series-row">
-      {logo_html}
-      <div class="series-heading">RUA Seminar{ep_html}</div>
-    </div>
-    <div class="title-block">
-      <h1 class="talk-head">{e(head)}</h1>
+    {masthead_html}
+    <div class="title-wrap">
+      {red_rule_html}
+      <h1 class="title">{e(head)}</h1>
       {sub_html}
     </div>
-    <div class="meta-row">
+    <div class="meta">
       {qr_block}
-      <div class="meta-text">
-        <div class="meta-kicker">{qr_caption}</div>
-        <div class="meta-date">{date_str}</div>
-        <div class="meta-urls">rua-seminar.github.io &middot; {CHANNEL_TEXT}</div>
+      <div class="meta-lines">
+        <div class="m-date">{e(date_line)}</div>
+        {zoom_html}
+        {sub_meta_html}
       </div>
     </div>
   </div>
   <div class="right">
-    <div class="portrait-frame">{portrait_html}</div>
-    <div class="speaker-name">{e(sp["name"])}</div>
-    <div class="speaker-aff">{e(sp["affiliation"])}</div>
+    <div class="{portrait_cls}">{portrait_html}</div>
+    <div class="{caption_cls}">
+      <div class="sp-name">{e(sp["name"])}</div>
+      <div class="sp-aff">{e(sp["affiliation"])}</div>
+    </div>
   </div>
-</div>
+{outer_close}
 </body>
 </html>
 """
@@ -535,48 +671,73 @@ def render_html_to_png(html_text, out_path):
 
 def resolve_theme(args):
     cfg = dict(THEMES[args.theme])
-    for key in ("bg", "ink", "muted", "accent", "border"):
+    for key in ("bg", "ink", "muted", "accent"):
         val = getattr(args, key, None)
         if val:
             cfg[key] = val
+    if args.border:
+        cfg["rule"] = args.border
     return cfg
 
 
 def main():
-    p = argparse.ArgumentParser(description="Generate 1280x720 talk thumbnails from data/seminar.json")
+    p = argparse.ArgumentParser(description="Generate Swiss Editorial 1280x720 talk thumbnails from data/seminar.json")
     p.add_argument("slug", nargs="?", help="Speaker slug in data/seminar.json")
     p.add_argument("--all-recorded", action="store_true", help="Generate thumbnails for all speakers with video_url")
+    p.add_argument("--all-dated", action="store_true", help="Generate thumbnails for all speakers with date and talk_title")
     p.add_argument("--ep", type=int, default=None, help="Episode number (e.g. 1 -> 01)")
     p.add_argument("--theme", choices=sorted(THEMES.keys()), default="rua", help="Color theme preset")
     p.add_argument("--bg", help="Override background hex color")
     p.add_argument("--ink", help="Override primary text hex color")
     p.add_argument("--muted", help="Override secondary text hex color")
     p.add_argument("--accent", help="Override accent hex color")
-    p.add_argument("--border", help="Override border hex color")
+    p.add_argument("--border", help="Override divider rule color")
     p.add_argument("--title", help="Override talk title")
     p.add_argument("--subtitle", help="Override subtitle")
     p.add_argument("--date", help="Override date string")
-    p.add_argument("--time", help="Optional time string appended after date")
-    p.add_argument("--qr-url", default=None, help="Override QR URL (defaults to speaker video_url)")
+    p.add_argument("--time", default=None, help="Override time/timezone string appended after date")
+    p.add_argument("--zoom", default=None, help="Override Zoom URL shown on thumbnail")
+    p.add_argument("--passcode", default=None, help="Override Zoom passcode shown on thumbnail")
+    p.add_argument("--qr-url", default=None, help="Override QR URL (defaults to video_url, then join_url)")
     p.add_argument("--out", help="Output PNG path (single-speaker mode)")
     args = p.parse_args()
 
     data = load_data()
+    sem = data.get("seminar", {})
     theme_cfg = resolve_theme(args)
+
+    if args.all_dated:
+        dated = [s for s in data["speakers"] if s.get("date") and s.get("talk_title")]
+        dated.sort(key=lambda s: (s.get("date") or "9999-99-99", s["slug"]))
+        for idx, sp in enumerate(dated, start=1):
+            out = os.path.join(OUT_DIR, f"ep{idx:02d}-{sp['slug']}.png")
+            qr_target = resolve_qr_url(sp, sem, args.qr_url)
+            print(f"ep{idx:02d} {sp['slug']} -> QR={qr_target}")
+            html_text = build_html(
+                sp, sem, idx, theme_cfg,
+                time_override=args.time, zoom_override=args.zoom,
+                passcode_override=args.passcode, qr_url=args.qr_url,
+            )
+            render_html_to_png(html_text, out)
+        return
 
     if args.all_recorded:
         recorded = [s for s in data["speakers"] if s.get("video_url")]
         recorded.sort(key=lambda s: (s.get("date") or "9999-99-99", s["slug"]))
         for idx, sp in enumerate(recorded, start=1):
             out = os.path.join(OUT_DIR, f"ep{idx:02d}-{sp['slug']}.png")
-            qr_target = resolve_qr_url(sp, args.qr_url)
+            qr_target = resolve_qr_url(sp, sem, args.qr_url)
             print(f"ep{idx:02d} {sp['slug']} -> QR={qr_target}")
-            html_text = build_html(sp, idx, theme_cfg, qr_url=args.qr_url)
+            html_text = build_html(
+                sp, sem, idx, theme_cfg,
+                time_override=args.time, zoom_override=args.zoom,
+                passcode_override=args.passcode, qr_url=args.qr_url,
+            )
             render_html_to_png(html_text, out)
         return
 
     if not args.slug:
-        p.error("specify a speaker slug or --all-recorded")
+        p.error("specify a speaker slug, --all-recorded, or --all-dated")
 
     matches = [s for s in data["speakers"] if s["slug"] == args.slug]
     if not matches:
@@ -590,16 +751,19 @@ def main():
     else:
         out = os.path.join(OUT_DIR, f"{sp['slug']}.png")
 
-    qr_target = resolve_qr_url(sp, args.qr_url)
+    qr_target = resolve_qr_url(sp, sem, args.qr_url)
     print(f"{sp['slug']} -> QR={qr_target}")
     html_text = build_html(
         sp,
+        sem,
         ep,
         theme_cfg,
         title_override=args.title,
         subtitle_override=args.subtitle,
         date_override=args.date,
         time_override=args.time,
+        zoom_override=args.zoom,
+        passcode_override=args.passcode,
         qr_url=args.qr_url,
     )
     render_html_to_png(html_text, out)

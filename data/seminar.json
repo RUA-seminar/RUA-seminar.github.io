@@ -42,8 +42,9 @@
     },
     "overview": "With the advancement of coding agents (such as Astra, Fable and Gemini 4), robotics is witnessing a rapid methodological paradigm change. Agentic robotics builds on general-purpose AI agents: models that reason about a task, write and run code, call tools and learned skills through a harness, check the outcome and improve from their own experience. The new area spans code as policy, reinforcement learning, System 1 and System 2 design, distillation and efficient real-time inference (with more to come). We bring practitioners from agentic robotics together to publicly share and discuss the latest advancements in these directions. All the videos will be made public.",
     "contact_email": "jun@j-lab.ai",
-    "join_url": "",
-    "youtube_url": "https://www.youtube.com/@RUASeminarSeries"
+    "join_url": "https://umich.zoom.us/j/5233964102",
+    "join_passcode": "0000",
+    "youtube_url": "https://www.youtube.com/@RUASeminar"
   },
   "organizers": [
     {
@@ -92,6 +93,7 @@
       "homepage": "https://hrh6666.github.io/",
       "status": "confirmed",
       "date": "2026-12-16",
+      "time": "10:00 AM ET",
       "talk_title": "RAX: Scaling Online Exploration for Robot Agents",
       "known_for": "RAX",
       "paper_url": "https://arxiv.org/abs/2610.22496",
@@ -108,6 +110,7 @@
       "homepage": "https://jianghanxiao.github.io/",
       "status": "confirmed",
       "date": "2026-12-18",
+      "time": "10:00 AM ET",
       "talk_title": "Pixel Code Policy: Discovering Simple Visuomotor Programs from Demonstrations",
       "known_for": "Pixel Code Policy",
       "video_url": "https://youtu.be/YRykbaogQyk",
@@ -167,6 +170,7 @@
       "homepage": "https://renjunli99.github.io/",
       "status": "confirmed",
       "date": "2026-12-22",
+      "time": "10:00 AM ET",
       "talk_title": "ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video",
       "known_for": "ATLAS",
       "paper_url": "https://arxiv.org/abs/2611.39194",

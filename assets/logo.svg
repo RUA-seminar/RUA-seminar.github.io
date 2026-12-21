@@ -1,52 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RUA — Robot Use Agent">
-  <!-- 4-layer gripper + feedback-loop emblem centered at x=120 -->
-  <g transform="translate(62, 26) scale(1.8125)">
-    <!-- Layer 1: subtle architectural ground plate -->
-    <circle cx="32" cy="32" r="24.5" fill="#F4F5F7"/>
-    <!-- Layer 2: midground closed-loop agentic feedback arrow -->
+  <!-- L1 Pure Swiss Gripper + loop mark centered at x=120 -->
+  <g transform="translate(62, 28) scale(1.8125)">
     <path d="M 40.5 9.1 A 24.5 24.5 0 1 1 23.5 9.1"
-          fill="none"
-          stroke="#52525B"
-          stroke-width="2.8"
-          stroke-linecap="round"/>
-    <polygon points="36.6,7.6 43.2,6.5 40.8,12.9" fill="#52525B"/>
-    <!-- Layer 3a: subtle crimson core halo (behind gripper so jaws stay crisp) -->
-    <circle cx="32" cy="37" r="7.5" fill="#C6011F" opacity="0.14"/>
-    <!-- Layer 3b: foreground robotic parallel-jaw gripper -->
-    <line x1="32" y1="6" x2="32" y2="21"
-          stroke="#111111"
-          stroke-width="4"
-          stroke-linecap="round"/>
-    <rect x="17.5" y="19" width="29" height="5.2" rx="2.5" fill="#111111"/>
-    <rect x="21.5" y="20.9" width="21" height="1.4" rx="0.7" fill="#94A3B8" opacity="0.55"/>
+          fill="none" stroke="#000000" stroke-width="3.2" stroke-linecap="round"/>
+    <polygon points="36.2,7.5 43.2,6.2 40.8,13.1" fill="#000000"/>
+    <line x1="32" y1="6.5" x2="32" y2="21"
+          stroke="#000000" stroke-width="4.2" stroke-linecap="round"/>
+    <rect x="17.5" y="19" width="29" height="5.2" rx="1.6" fill="#000000"/>
     <path d="M 20.5 23 V 34.5 L 25.2 40.5 V 43.2"
-          fill="none"
-          stroke="#111111"
-          stroke-width="4.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"/>
+          fill="none" stroke="#000000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M 43.5 23 V 34.5 L 38.8 40.5 V 43.2"
-          fill="none"
-          stroke="#111111"
-          stroke-width="4.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"/>
-    <!-- Layer 4: focal agent core -->
-    <circle cx="32" cy="37" r="4.9" fill="#C6011F"/>
+          fill="none" stroke="#000000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="32" cy="37" r="4.8" fill="#C6011F"/>
   </g>
-  <!-- Crisp wordmark -->
   <text x="120" y="182"
         text-anchor="middle"
-        font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
-        font-size="46"
-        font-weight="700"
-        letter-spacing="1.8"
-        fill="#111111">RUA</text>
-  <text x="120" y="206"
-        text-anchor="middle"
-        font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
-        font-size="12"
+        font-family="EB Garamond, Georgia, serif"
+        font-size="48"
         font-weight="600"
         letter-spacing="2.4"
-        fill="#52525B">ROBOT USE AGENT</text>
+        fill="#000000">RUA</text>
+  <text x="120" y="206"
+        text-anchor="middle"
+        font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif"
+        font-size="11.5"
+        font-weight="500"
+        letter-spacing="2.6"
+        fill="#555555">ROBOT USE AGENT</text>
 </svg>
