@@ -166,9 +166,6 @@ def build_header(sem):
 
 def build_hero(sem):
     mail = e(sem["contact_email"])
-    join_btn = ""
-    if sem.get("join_url"):
-        join_btn = ' <a class="btn btn-secondary" href="%s" target="_blank" rel="noopener">Join Talk</a>' % e(sem["join_url"])
 
     teaser_html = ""
     t = sem.get("teaser")
@@ -189,14 +186,13 @@ def build_hero(sem):
       <h1>%(title)s</h1>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#schedule">View Schedule</a>
-        <a class="btn btn-secondary" href="mailto:%(mail)s">Suggest a Speaker</a>%(join)s
+        <a class="btn btn-secondary" href="mailto:%(mail)s">Suggest a Speaker</a>
       </div>
     </div>%(teaser)s
   </div>
 </section>""" % {
         "title": e(sem["name"]),
         "mail": mail,
-        "join": join_btn,
         "teaser": teaser_html,
     }
 
@@ -209,16 +205,7 @@ def build_overview(sem):
     else:
         rec_val = "All videos will be made public"
 
-    if sem.get("join_url"):
-        pc = ' (Passcode: %s)' % e(sem["join_passcode"]) if sem.get("join_passcode") else ""
-        contact_val = '<a href="%s" target="_blank" rel="noopener">Zoom</a>%s &middot; <a href="mailto:%s">%s</a>' % (
-            e(sem["join_url"]),
-            pc,
-            mail,
-            mail,
-        )
-    else:
-        contact_val = 'Link TBA &middot; <a href="mailto:%s">%s</a>' % (mail, mail)
+    contact_val = '<a href="mailto:%s">%s</a>' % (mail, mail)
 
     return """<section id="overview" class="section section-band">
   <div class="container">
@@ -234,7 +221,7 @@ def build_overview(sem):
         <dd>%(recordings)s</dd>
       </div>
       <div class="meta-item">
-        <dt>Livestream &amp; Contact</dt>
+        <dt>Contact</dt>
         <dd>%(contact)s</dd>
       </div>
     </dl>
@@ -532,10 +519,7 @@ def build_schedule(sem, speakers):
             "rows": "\n        ".join(tba_rows),
         }
 
-    actions = ['<a class="btn btn-secondary" href="calendar.ics" download>Subscribe (.ics)</a>']
-    if sem.get("join_url"):
-        actions.append('<a class="btn btn-secondary" href="%s" target="_blank" rel="noopener">Join the talk</a>' % e(sem["join_url"]))
-    actions_html = '\n      <div class="section-actions">%s</div>' % "".join(actions)
+    actions_html = '\n      <div class="section-actions"><a class="btn btn-secondary" href="calendar.ics" download>Subscribe (.ics)</a></div>'
 
     return """<section id="schedule" class="section">
   <div class="container">
