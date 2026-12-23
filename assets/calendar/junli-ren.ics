@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//RUA Seminar//Schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:RUA Seminar: ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video — Junli Ren
+BEGIN:VEVENT
+UID:junli-ren-2026-12-22@rua-seminar.github.io
+DTSTAMP:20261222T150000Z
+DTSTART:20261222T150000Z
+DTEND:20261222T160000Z
+SUMMARY:RUA Seminar: ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video — Junli Ren
+DESCRIPTION:Speaker: Junli Ren (Ph.D. student\, HKU)\nZoom: https://umich.zoom.us/j/5233964102 (Passcode: 0000)\nPaper: https://arxiv.org/abs/2611.39194\nATLAS: https://atlas-humanoid.github.io/\nSeminar page: https://rua-seminar.github.io/
+LOCATION:https://umich.zoom.us/j/5233964102
+URL:https://rua-seminar.github.io/
+END:VEVENT
+END:VCALENDAR

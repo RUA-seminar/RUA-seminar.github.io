@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//RUA Seminar//Schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:RUA Seminar: RAX: Scaling Online Exploration for Robot Agents — Runhan Huang
+BEGIN:VEVENT
+UID:runhan-huang-2026-12-16@rua-seminar.github.io
+DTSTAMP:20261216T150000Z
+DTSTART:20261216T150000Z
+DTEND:20261216T160000Z
+SUMMARY:RUA Seminar: RAX: Scaling Online Exploration for Robot Agents — Runhan Huang
+DESCRIPTION:Speaker: Runhan Huang (Ph.D. student\, Harvard University)\nZoom: https://umich.zoom.us/j/5233964102 (Passcode: 0000)\nPaper: https://arxiv.org/abs/2610.22496\nRAX: https://robot-agent-exploration.com/\nSeminar page: https://rua-seminar.github.io/
+LOCATION:https://umich.zoom.us/j/5233964102
+URL:https://rua-seminar.github.io/
+END:VEVENT
+END:VCALENDAR

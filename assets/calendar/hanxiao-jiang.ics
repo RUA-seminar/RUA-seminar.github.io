@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//RUA Seminar//Schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:RUA Seminar: Pixel Code Policy: Discovering Simple Visuomotor Programs from Demonstrations — Hanxiao Jiang
+BEGIN:VEVENT
+UID:hanxiao-jiang-2026-12-18@rua-seminar.github.io
+DTSTAMP:20261218T150000Z
+DTSTART:20261218T150000Z
+DTEND:20261218T160000Z
+SUMMARY:RUA Seminar: Pixel Code Policy: Discovering Simple Visuomotor Programs from Demonstrations — Hanxiao Jiang
+DESCRIPTION:Speaker: Hanxiao Jiang (Ph.D. student\, Columbia University)\nZoom: https://umich.zoom.us/j/5233964102 (Passcode: 0000)\nPixel Code Policy: https://jianghanxiao.github.io/pixel-code-policy/\nSeminar page: https://rua-seminar.github.io/
+LOCATION:https://umich.zoom.us/j/5233964102
+URL:https://rua-seminar.github.io/
+END:VEVENT
+END:VCALENDAR

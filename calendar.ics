@@ -1,0 +1,37 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//RUA Seminar//Schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:RUA Seminar
+BEGIN:VEVENT
+UID:runhan-huang-2026-12-16@rua-seminar.github.io
+DTSTAMP:20261216T150000Z
+DTSTART:20261216T150000Z
+DTEND:20261216T160000Z
+SUMMARY:RUA Seminar: RAX: Scaling Online Exploration for Robot Agents — Runhan Huang
+DESCRIPTION:Speaker: Runhan Huang (Ph.D. student\, Harvard University)\nZoom: https://umich.zoom.us/j/5233964102 (Passcode: 0000)\nPaper: https://arxiv.org/abs/2610.22496\nRAX: https://robot-agent-exploration.com/\nSeminar page: https://rua-seminar.github.io/
+LOCATION:https://umich.zoom.us/j/5233964102
+URL:https://rua-seminar.github.io/
+END:VEVENT
+BEGIN:VEVENT
+UID:hanxiao-jiang-2026-12-18@rua-seminar.github.io
+DTSTAMP:20261218T150000Z
+DTSTART:20261218T150000Z
+DTEND:20261218T160000Z
+SUMMARY:RUA Seminar: Pixel Code Policy: Discovering Simple Visuomotor Programs from Demonstrations — Hanxiao Jiang
+DESCRIPTION:Speaker: Hanxiao Jiang (Ph.D. student\, Columbia University)\nZoom: https://umich.zoom.us/j/5233964102 (Passcode: 0000)\nPixel Code Policy: https://jianghanxiao.github.io/pixel-code-policy/\nSeminar page: https://rua-seminar.github.io/
+LOCATION:https://umich.zoom.us/j/5233964102
+URL:https://rua-seminar.github.io/
+END:VEVENT
+BEGIN:VEVENT
+UID:junli-ren-2026-12-22@rua-seminar.github.io
+DTSTAMP:20261222T150000Z
+DTSTART:20261222T150000Z
+DTEND:20261222T160000Z
+SUMMARY:RUA Seminar: ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video — Junli Ren
+DESCRIPTION:Speaker: Junli Ren (Ph.D. student\, HKU)\nZoom: https://umich.zoom.us/j/5233964102 (Passcode: 0000)\nPaper: https://arxiv.org/abs/2611.39194\nATLAS: https://atlas-humanoid.github.io/\nSeminar page: https://rua-seminar.github.io/
+LOCATION:https://umich.zoom.us/j/5233964102
+URL:https://rua-seminar.github.io/
+END:VEVENT
+END:VCALENDAR

@@ -13,12 +13,29 @@ import datetime
 import html
 import json
 import os
+import re
+import urllib.parse
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data", "seminar.json")
+SITE_URL = "https://rua-seminar.github.io/"
 PHOTO_TYPES = ("jpg", "jpeg", "png", "webp")
 STATUS_LABEL = {"tentative": "Tentative", "invited": "Invited", "confirmed": "Confirmed"}
 STATUS_RANK = {"confirmed": 0, "invited": 1, "tentative": 2}
+TZ_MAP = {
+    "ET": "America/New_York",
+    "EST": "America/New_York",
+    "EDT": "America/New_York",
+    "PT": "America/Los_Angeles",
+    "PST": "America/Los_Angeles",
+    "PDT": "America/Los_Angeles",
+    "CT": "America/Chicago",
+    "CST": "America/Chicago",
+    "CDT": "America/Chicago",
+    "UTC": "UTC",
+    "GMT": "UTC",
+}
 
 e = html.escape
 
@@ -229,7 +246,131 @@ def build_overview(sem):
     }
 
 
-def render_schedule_row(sp, row_cls="schedule-row", join_url="", in_drawer=False):
+def parse_talk_window(date_iso, time_str, duration_min=60):
+    """Parse ISO date + '10:00 AM ET' into timezone-accurate (start_utc, end_utc)."""
+    if not date_iso or not time_str:
+        return None
+    m = re.match(r"^\s*(\d{1,2}):(\d{2})\s*(AM|PM)\s*([A-Z]{2,4})\s*$", time_str, re.I)
+    if not m:
+        return None
+    hh, mm, ampm, tz_abbr = int(m.group(1)), int(m.group(2)), m.group(3).upper(), m.group(4).upper()
+    tz_name = TZ_MAP.get(tz_abbr)
+    if not tz_name:
+        return None
+    if ampm == "PM" and hh != 12:
+        hh += 12
+    elif ampm == "AM" and hh == 12:
+        hh = 0
+    d = datetime.date.fromisoformat(date_iso)
+    start_local = datetime.datetime(d.year, d.month, d.day, hh, mm, tzinfo=ZoneInfo(tz_name))
+    start_utc = start_local.astimezone(datetime.timezone.utc)
+    end_utc = start_utc + datetime.timedelta(minutes=duration_min)
+    return start_utc, end_utc
+
+
+def event_summary(sp):
+    title = sp.get("talk_title") or sp.get("known_for") or "Talk"
+    return "RUA Seminar: %s — %s" % (title, sp["name"])
+
+
+def event_details(sp, sem):
+    lines = []
+    if sp.get("affiliation"):
+        aff = ", ".join(x for x in (sp.get("role"), sp.get("affiliation")) if x)
+        lines.append("Speaker: %s (%s)" % (sp["name"], aff))
+    if sem.get("join_url"):
+        line = "Zoom: %s" % sem["join_url"]
+        if sem.get("join_passcode"):
+            line += " (Passcode: %s)" % sem["join_passcode"]
+        lines.append(line)
+    if sp.get("paper_url"):
+        lines.append("Paper: %s" % sp["paper_url"])
+    for label, url in (sp.get("work_links") or {}).items():
+        lines.append("%s: %s" % (label, url))
+    lines.append("Seminar page: %s" % SITE_URL)
+    return "\n".join(lines)
+
+
+def gcal_url(sp, sem, start_utc, end_utc):
+    params = {
+        "action": "TEMPLATE",
+        "text": event_summary(sp),
+        "dates": "%s/%s" % (start_utc.strftime("%Y%m%dT%H%M%SZ"), end_utc.strftime("%Y%m%dT%H%M%SZ")),
+        "details": event_details(sp, sem),
+        "location": sem.get("join_url") or SITE_URL,
+    }
+    return "https://calendar.google.com/calendar/render?" + urllib.parse.urlencode(params)
+
+
+def ics_escape(s):
+    return (
+        s.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
+    )
+
+
+def ics_vevent(sp, sem, start_utc, end_utc):
+    uid = "%s-%s@rua-seminar.github.io" % (sp["slug"], sp["date"])
+    stamp = start_utc.strftime("%Y%m%dT%H%M%SZ")
+    end_s = end_utc.strftime("%Y%m%dT%H%M%SZ")
+    location = sem.get("join_url") or SITE_URL
+    return "\r\n".join([
+        "BEGIN:VEVENT",
+        "UID:" + uid,
+        "DTSTAMP:" + stamp,
+        "DTSTART:" + stamp,
+        "DTEND:" + end_s,
+        "SUMMARY:" + ics_escape(event_summary(sp)),
+        "DESCRIPTION:" + ics_escape(event_details(sp, sem)),
+        "LOCATION:" + ics_escape(location),
+        "URL:" + SITE_URL,
+        "END:VEVENT",
+    ])
+
+
+def wrap_ics(vevents, cal_name="RUA Seminar"):
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//RUA Seminar//Schedule//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:" + ics_escape(cal_name),
+    ]
+    lines.extend(vevents)
+    lines.append("END:VCALENDAR")
+    return ("\r\n".join(lines) + "\r\n").encode("utf-8")
+
+
+def write_calendars(d):
+    sem = d["seminar"]
+    cal_dir = os.path.join(ROOT, "assets", "calendar")
+    os.makedirs(cal_dir, exist_ok=True)
+    all_events = []
+    scheduled = sorted(
+        (sp for sp in d["speakers"] if sp.get("date") and sp.get("time")),
+        key=lambda sp: (sp["date"], sp["slug"]),
+    )
+    for sp in scheduled:
+        win = parse_talk_window(sp["date"], sp.get("time", ""))
+        if not win:
+            continue
+        start_utc, end_utc = win
+        ev = ics_vevent(sp, sem, start_utc, end_utc)
+        all_events.append(ev)
+        per_talk = os.path.join(cal_dir, "%s.ics" % sp["slug"])
+        with open(per_talk, "wb") as f:
+            f.write(wrap_ics([ev], cal_name=event_summary(sp)))
+    series_path = os.path.join(ROOT, "calendar.ics")
+    with open(series_path, "wb") as f:
+        f.write(wrap_ics(all_events, cal_name="RUA Seminar"))
+    print("wrote calendar.ics (%d events)" % len(all_events))
+
+
+def render_schedule_row(sp, row_cls="schedule-row", sem=None, in_drawer=False):
     if sp.get("date"):
         date_text = e(nice_date(sp["date"]))
         if sp.get("time"):
@@ -282,8 +423,25 @@ def render_schedule_row(sp, row_cls="schedule-row", join_url="", in_drawer=False
         resources.append('<a href="%s" target="_blank" rel="noopener">YouTube</a>' % e(sp["video_url"]))
     if sp.get("slides_url"):
         resources.append('<a href="%s" target="_blank" rel="noopener">Slides</a>' % e(sp["slides_url"]))
-    if sp.get("date") and not sp.get("video_url") and not in_drawer and join_url:
-        resources.append('<a href="%s" target="_blank" rel="noopener">Zoom</a>' % e(join_url))
+    sem = sem or {}
+    join_url = sem.get("join_url", "")
+    passcode = sem.get("join_passcode", "")
+    if sp.get("date") and not sp.get("video_url") and not in_drawer:
+        if join_url:
+            note = '<span class="res-note">(passcode %s)</span>' % e(passcode) if passcode else ""
+            resources.append(
+                '<span class="res-zoom"><a href="%s" target="_blank" rel="noopener">Zoom</a>%s</span>'
+                % (e(join_url), note)
+            )
+        win = parse_talk_window(sp["date"], sp.get("time", ""))
+        if win:
+            start_utc, end_utc = win
+            gc = gcal_url(sp, sem, start_utc, end_utc)
+            ics_rel = "assets/calendar/%s.ics" % sp["slug"]
+            resources.append(
+                '<span class="res-cal"><a href="%s" target="_blank" rel="noopener">GCal</a> &middot; <a href="%s" download>ICS</a></span>'
+                % (e(gc), e(ics_rel))
+            )
     if resources:
         res_html = "\n          ".join(resources)
     else:
@@ -338,10 +496,9 @@ def build_schedule(sem, speakers):
     ]
 
     dated_rows = []
-    join_url = sem.get("join_url", "")
     for sp in dated:
         cls = "schedule-row is-past" if sp.get("video_url") else "schedule-row is-upcoming"
-        dated_rows.append(render_schedule_row(sp, row_cls=cls, join_url=join_url, in_drawer=False))
+        dated_rows.append(render_schedule_row(sp, row_cls=cls, sem=sem, in_drawer=False))
 
     drawer_html = ""
     if tba:
@@ -352,7 +509,7 @@ def build_schedule(sem, speakers):
                 mini_avatars.append('<img class="mini-avatar" src="%s" alt="">' % e(src))
             else:
                 mini_avatars.append('<span class="mini-avatar mini-initials" aria-hidden="true">%s</span>' % e(initials(sp["name"])))
-        tba_rows = [render_schedule_row(sp, row_cls="schedule-row is-tba", in_drawer=True) for sp in tba]
+        tba_rows = [render_schedule_row(sp, row_cls="schedule-row is-tba", sem=sem, in_drawer=True) for sp in tba]
         drawer_html = """
     <details class="upcoming-drawer" open>
       <summary class="upcoming-summary">
@@ -375,14 +532,15 @@ def build_schedule(sem, speakers):
             "rows": "\n        ".join(tba_rows),
         }
 
-    join_link = ""
+    actions = ['<a class="btn btn-secondary" href="calendar.ics" download>Subscribe (.ics)</a>']
     if sem.get("join_url"):
-        join_link = '\n      <a class="btn btn-secondary" href="%s" target="_blank" rel="noopener">Join the talk</a>' % e(sem["join_url"])
+        actions.append('<a class="btn btn-secondary" href="%s" target="_blank" rel="noopener">Join the talk</a>' % e(sem["join_url"]))
+    actions_html = '\n      <div class="section-actions">%s</div>' % "".join(actions)
 
     return """<section id="schedule" class="section">
   <div class="container">
     <div class="section-head-row">
-      <h2 class="section-title">Schedule</h2>%(join)s
+      <h2 class="section-title">Schedule</h2>%(actions)s
     </div>
     <div class="schedule-table">
       <div class="schedule-header">
@@ -394,7 +552,7 @@ def build_schedule(sem, speakers):
       %(rows)s
     </div>%(drawer)s
   </div>
-</section>""" % {"join": join_link, "rows": "\n      ".join(dated_rows), "drawer": drawer_html}
+</section>""" % {"actions": actions_html, "rows": "\n      ".join(dated_rows), "drawer": drawer_html}
 
 
 def build_present(sem):
@@ -520,6 +678,7 @@ def check(d):
 def main():
     d = load()
     check(d)
+    write_calendars(d)
     write("index.html", render_page(d))
 
 
